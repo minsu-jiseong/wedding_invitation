@@ -85,6 +85,7 @@ test('미연결 상태는 미리보기만 제공하고 실제 저장 성공을 �
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
+  await page.route('**/photo.config.js', route => route.fulfill({ contentType: 'text/javascript', body: 'window.WEDDING_PHOTOS = { url: "", publishableKey: "" };' }));
   await page.goto('./#guest-photos');
   await page.locator('#guest-photo-files').setInputFiles(fixture());
   await expect(page.locator('#guest-photo-selection li')).toHaveCount(1);
@@ -212,6 +213,7 @@ test('하객 사진은 관리자만 조회하며 보관과 복원 후에도 공�
 });
 
 test('모바일과 데스크톱에서 가로 넘침 없이 읽을 수 있다', async ({ page }) => {
+  await page.route('**/photo.config.js', route => route.fulfill({ contentType: 'text/javascript', body: 'window.WEDDING_PHOTOS = { url: "", publishableKey: "" };' }));
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('./#guest-photos');
