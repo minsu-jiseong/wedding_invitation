@@ -388,3 +388,7 @@ body:not(.admin-page) {
   .section-nav a { font-size: 10.5px; }
   .map-links > a, .map-links > a + a { font-size: 12px; }
 }
+
+/* 크게 보기 창: 확대 없이 화면에 맞춰 보여 줍니다 */
+.image-dialog,.image-dialog *{touch-action:pan-x pan-y}
+.image-dialog.is-map #dialog-image{cursor:default}

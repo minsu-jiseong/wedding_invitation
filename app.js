@@ -148,12 +148,12 @@ function showImage(src, alt, index = null) {
   activeGallery = index;
   $('#dialog-image').src = src;
   $('#dialog-image').alt = alt;
-  $('#image-caption').textContent = index === null ? '예식장 공식 약도 · 이미지를 누르면 확대됩니다' : `${index + 1} / ${galleryPhotos.length}`;
+  $('#image-caption').textContent = index === null ? '예식장 공식 약도' : `${index + 1} / ${galleryPhotos.length}`;
   const canNavigate = index !== null && galleryPhotos.length > 1;
   $('#gallery-prev').hidden = !canNavigate;
   $('#gallery-next').hidden = !canNavigate;
   imageDialog.classList.toggle('is-map', index === null);
-  imageDialog.classList.remove('is-zoomed');
+  imageDialog.lockZoom?.(true);
   if (!imageDialog.open) openDialog(imageDialog);
 }
 
@@ -321,11 +321,21 @@ function setupActions() {
   $('#map-button').addEventListener('click', () => showImage(config.venue.mapImage, $('#venue-map').alt));
   $$('[data-open-venue-map]').forEach(button => button.addEventListener('click', () => showImage(config.venue.mapImage, $('#venue-map').alt)));
   watchKakaoMap();
-  $('#dialog-image').addEventListener('click', () => {
-    if (activeGallery !== null) return;
-    const zoomed = imageDialog.classList.toggle('is-zoomed');
-    $('#image-caption').textContent = zoomed ? '가로·세로로 움직여 보세요 · 다시 누르면 전체 보기' : '예식장 공식 약도 · 이미지를 누르면 확대됩니다';
-  });
+  // 크게 보기 창에서는 확대를 막습니다: 두 손가락 확대, 두 번 탭 확대 모두.
+  const viewport = document.querySelector('meta[name="viewport"]');
+  const baseViewport = viewport?.content;
+  const lockZoom = locked => { if (viewport) viewport.content = locked ? `${baseViewport}, maximum-scale=1, user-scalable=no` : baseViewport; };
+  const blockPinch = event => { if (imageDialog.open && (event.touches?.length > 1 || event.scale !== undefined && event.scale !== 1)) event.preventDefault(); };
+  imageDialog.addEventListener('touchmove', blockPinch, { passive: false });
+  for (const type of ['gesturestart', 'gesturechange']) imageDialog.addEventListener(type, event => event.preventDefault());
+  let lastTap = 0;
+  imageDialog.addEventListener('touchend', event => {
+    const now = event.timeStamp;
+    if (now - lastTap < 320 && !event.target.closest('button')) event.preventDefault();
+    lastTap = now;
+  }, { passive: false });
+  imageDialog.addEventListener('close', () => lockZoom(false));
+  imageDialog.lockZoom = lockZoom;
   $('#gallery-prev').addEventListener('click', () => navigateGallery(-1));
   $('#gallery-next').addEventListener('click', () => navigateGallery(1));
   imageDialog.addEventListener('keydown', event => {
