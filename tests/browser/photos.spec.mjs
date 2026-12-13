@@ -6,11 +6,12 @@ const fixture = (name = 'spring.jpg') => ({ name, mimeType: 'image/jpeg', buffer
 const origin = 'https://photos.example';
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 
-async function mockService(page, { failFirstUpload = false, deniedAdmin = false } = {}) {
-  const state = { photos: [], reservations: [], uploads: 0, anonymousSignups: 0, failed: false, errors: [] };
+async function mockService(page, { failFirstUpload = false, deniedAdmin = false, rsvpAvailable = false, guestbookAvailable = false, failFirstRsvp = false } = {}) {
+  const state = { photos: [], reservations: [], uploads: 0, anonymousSignups: 0, failed: false, errors: [], rsvps: [], messages: [], rsvpAttempts: 0 };
   page.on('pageerror', error => state.errors.push(error.message));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.route('https://fonts.gstatic.com/**', route => route.abort());
+  await page.route('https://maps.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html lang="ko"><body>노블발렌티 대치 위치 지도</body></html>' }));
   await page.route('**/photo.config.js', route => route.fulfill({ contentType: 'text/javascript', body: `window.WEDDING_PHOTOS = { url: '${origin}', publishableKey: 'sb_publishable_test_browser_public', bucket: 'wedding-photos' };` }));
   await page.route(`${origin}/**`, async route => {
     const request = route.request();
@@ -26,6 +27,38 @@ async function mockService(page, { failFirstUpload = false, deniedAdmin = false 
     if (url.pathname === '/auth/v1/token') return respond({ access_token: 'admin-access', refresh_token: 'admin-refresh', expires_in: 3600, user: { id: 'admin', is_anonymous: false, email: 'admin@example.com' } });
     if (url.pathname === '/auth/v1/logout') return respond({});
     if (url.pathname.endsWith('/is_wedding_admin')) return respond(!deniedAdmin);
+    if (url.pathname.endsWith('/wedding_rsvp_available')) return respond(rsvpAvailable);
+    if (url.pathname.endsWith('/my_wedding_rsvp')) return respond(state.rsvps[0] || null);
+    if (url.pathname.endsWith('/submit_wedding_rsvp')) {
+      state.rsvpAttempts++;
+      if (failFirstRsvp && state.rsvpAttempts === 1) return respond({ message: 'temporarily unavailable' }, 503);
+      const row = { id: 'rsvp-receipt', guest_name: body.p_name, attending: body.p_attending, side: body.p_side, party_size: body.p_party_size, message: body.p_message, updated_at: new Date().toISOString() };
+      state.rsvps[0] = row;
+      return respond({ id: row.id, updated_at: row.updated_at });
+    }
+    if (url.pathname.endsWith('/list_wedding_rsvps')) {
+      if (request.headers().authorization !== 'Bearer admin-access') return respond({ message: 'ADMIN_REQUIRED' }, 403);
+      const rows = state.rsvps.filter(row => (body.p_attending === null || row.attending === body.p_attending) && (!body.p_side || row.side === body.p_side) && (!body.p_query || row.guest_name.includes(body.p_query)));
+      return respond({ items: rows.slice(body.p_offset, body.p_offset + 25), total: rows.length, summary: { responses: state.rsvps.length, attending: state.rsvps.filter(row => row.attending).length, declined: state.rsvps.filter(row => !row.attending).length, guests: state.rsvps.reduce((total,row) => total + row.party_size, 0), groom_guests: state.rsvps.filter(row => row.side === 'groom').reduce((total,row) => total + row.party_size, 0), bride_guests: state.rsvps.filter(row => row.side === 'bride').reduce((total,row) => total + row.party_size, 0) } });
+    }
+    if (url.pathname.endsWith('/list_wedding_messages')) {
+      const mine = request.headers().authorization === 'Bearer guest-access';
+      const messages = state.messages.filter(row => !row.hidden || mine).map(row => ({ ...row, is_mine: mine }));
+      return respond({ items: messages.slice(body.p_offset, body.p_offset + 5), total: messages.length, available: guestbookAvailable });
+    }
+    if (url.pathname.endsWith('/post_wedding_message')) {
+      const existing = state.messages.find(row => row.id === body.p_id);
+      if (existing) Object.assign(existing, { guest_name: body.p_name, message: body.p_message });
+      else state.messages.unshift({ id: body.p_id, guest_name: body.p_name, message: body.p_message, hidden: false, created_at: new Date().toISOString() });
+      return respond(body.p_id);
+    }
+    if (url.pathname.endsWith('/manage_wedding_message')) {
+      const row = state.messages.find(row => row.id === body.p_id);
+      if (body.p_action === 'delete') state.messages = state.messages.filter(entry => entry.id !== body.p_id);
+      else row.hidden = body.p_action === 'hide';
+      return respond(null);
+    }
+    if (url.pathname === '/rest/v1/wedding_guestbook') return respond(state.messages);
     if (url.pathname.endsWith('/reserve_wedding_photo')) {
       state.reservations.push(body.p_id);
       let row = state.photos.find(item => item.id === body.p_id);
@@ -221,4 +254,137 @@ test('모바일과 데스크톱에서 가로 넘침 없이 읽을 수 있다', a
     await page.goto('admin.html');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+});
+
+test('가족 소개는 성을 포함한 이름이며 약도와 네 가지 지도 연결을 제공한다', async ({ page }) => {
+  const state = await mockService(page);
+  await page.goto('./#invitation');
+  await expect(page.locator('#family-list strong')).toHaveText(['손민수','전지성']);
+  await expect(page.locator('#family-list .relation')).toHaveText(['의 장남','의 장녀']);
+  await expect(page.locator('#venue-live-map')).toHaveAttribute('title','노블발렌티 대치 위치 지도');
+  const source = new URL(await page.locator('#venue-live-map').getAttribute('src'));
+  expect(source.searchParams.get('q')).toContain('노블발렌티 대치 서울 강남구 영동대로 325');
+  await expect(page.locator('#tmap-map')).toHaveAttribute('href',/^tmap:\/\/search/);
+  await page.locator('#map-button').click();
+  await expect(page.locator('#image-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(state.errors).toEqual([]);
+});
+
+test('참석 팝업은 첫 방문에 안내하며 닫은 세션에서는 다시 자동으로 열지 않는다', async ({ page }) => {
+  const state = await mockService(page,{rsvpAvailable:true});
+  await page.goto('./');
+  await expect(page.locator('#rsvp-dialog')).toBeVisible({timeout:6000});
+  await expect(page.locator('#rsvp-intro')).toBeVisible();
+  await page.locator('#rsvp-dialog').screenshot({path:'.preview/rsvp-intro.png'});
+  await page.getByRole('button',{name:'다음에 전할게요'}).click();
+  await expect(page.locator('#rsvp-dialog')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#rsvp-open')).toBeEnabled();
+  await page.waitForTimeout(2000);
+  await expect(page.locator('#rsvp-dialog')).toBeHidden();
+  expect(state.anonymousSignups).toBe(0);
+  expect(state.errors).toEqual([]);
+});
+
+async function fillRsvp(page,{attending='yes',name='친구 은지',side='groom',party='3'}={}) {
+  await page.locator(`#rsvp-form input[name=attending][value=${attending}]`).check();
+  await page.locator(`#rsvp-form input[name=side][value=${side}]`).check();
+  await page.locator('#rsvp-name').fill(name);
+  if(attending==='yes') await page.locator('#rsvp-party').selectOption(party);
+  await page.locator('#rsvp-message').fill('행복한 시작을 축하해요');
+  await page.locator('#rsvp-form input[name=consent]').check();
+}
+
+test('참석 응답은 등록하고 같은 기기에서 수정할 수 있다', async ({ page }) => {
+  const state = await mockService(page,{rsvpAvailable:true});
+  await page.goto('./#rsvp');
+  await page.locator('#rsvp-open').click();
+  await fillRsvp(page);
+  await page.locator('#rsvp-submit').click();
+  await expect(page.locator('#rsvp-success')).toBeVisible();
+  await expect(page.locator('#rsvp-success-detail')).toContainText('참석 3명');
+  expect(state.rsvps).toHaveLength(1);
+  expect(state.rsvps[0].party_size).toBe(3);
+  await page.locator('#rsvp-edit').click();
+  await expect(page.locator('#rsvp-name')).toHaveValue('친구 은지');
+  await fillRsvp(page,{party:'2'});
+  await page.locator('#rsvp-submit').click();
+  await expect(page.locator('#rsvp-success-detail')).toContainText('참석 2명');
+  expect(state.rsvps).toHaveLength(1);
+  expect(state.anonymousSignups).toBe(1);
+  expect(state.errors).toEqual([]);
+});
+
+test('참석 응답 전송 실패 시 입력을 유지하며 불참 응답의 인원은 0명이다', async ({ page }) => {
+  const state = await mockService(page,{rsvpAvailable:true,failFirstRsvp:true});
+  await page.goto('./#rsvp');
+  await page.locator('#rsvp-open').click();
+  await fillRsvp(page,{attending:'no'});
+  await expect(page.locator('#rsvp-party-group')).toBeHidden();
+  await page.locator('#rsvp-submit').click();
+  await expect(page.locator('#rsvp-error')).toContainText('전달되지 않았어요');
+  await expect(page.locator('#rsvp-name')).toHaveValue('친구 은지');
+  expect(state.rsvps).toHaveLength(0);
+  await page.locator('#rsvp-submit').click();
+  await expect(page.locator('#rsvp-success')).toBeVisible();
+  expect(state.rsvps[0].party_size).toBe(0);
+  expect(state.errors).toEqual([]);
+});
+
+test('관리자는 참석 통계와 동행 인원을 확인하고 응답을 검색할 수 있다', async ({ page }) => {
+  const state = await mockService(page);
+  state.rsvps.push({id:'one',guest_name:'참석 손님',attending:true,side:'groom',party_size:3,message:'곧 만나요',updated_at:new Date().toISOString()},{id:'two',guest_name:'불참 손님',attending:false,side:'bride',party_size:0,message:'축하합니다',updated_at:new Date().toISOString()});
+  await login(page);
+  await page.getByRole('button',{name:'참석 응답',exact:true}).click();
+  await expect(page.locator('#rsvp-stat-responses')).toHaveText('2');
+  await expect(page.locator('#rsvp-stat-guests')).toHaveText('3');
+  await expect(page.locator('#rsvp-admin-list article')).toHaveCount(2);
+  await page.locator('#rsvp-filter-attendance').selectOption('no');
+  await expect(page.locator('#rsvp-admin-list article')).toHaveCount(1);
+  await expect(page.locator('#rsvp-admin-list')).toContainText('불참 손님');
+  await page.locator('#rsvp-filter-name').fill('없는 손님');
+  await expect(page.locator('#rsvp-admin-list article')).toHaveCount(0);
+  await page.locator('#admin-rsvp').screenshot({path:'.preview/rsvp-admin.png'});
+  expect(state.errors).toEqual([]);
+});
+
+test('공개 방명록은 글을 남기고 수정하며 관리자에서 비공개로 보관한다', async ({ page }) => {
+  const state = await mockService(page,{guestbookAvailable:true});
+  await page.goto('./#guestbook');
+  await expect(page.locator('#guestbook-submit')).toBeEnabled();
+  await page.locator('#guestbook-name').fill('축하하는 친구');
+  await page.locator('#guestbook-message').fill('<b>행복한 결혼을 축하해!</b>');
+  await page.locator('#guestbook-form input[name=consent]').check();
+  await page.locator('#guestbook-submit').click();
+  await expect(page.locator('#guestbook-list')).toContainText('<b>행복한 결혼을 축하해!</b>');
+  await expect(page.locator('#guestbook-list b')).toHaveCount(0);
+  await page.locator('#guestbook-list').getByRole('button',{name:'수정',exact:true}).click();
+  await page.locator('#guestbook-message').fill('수정한 축하 글');
+  await page.locator('#guestbook-form input[name=consent]').check();
+  await page.locator('#guestbook-submit').click();
+  await expect(page.locator('#guestbook-list')).toContainText('수정한 축하 글');
+  expect(state.messages).toHaveLength(1);
+  await login(page);
+  await page.getByRole('button',{name:'방명록',exact:true}).click();
+  await expect(page.locator('#guestbook-admin-list')).toContainText('수정한 축하 글');
+  await page.getByRole('button',{name:'비공개로 보관',exact:true}).click();
+  await expect(page.locator('#guestbook-admin-list')).toContainText('비공개');
+  expect(state.messages[0].hidden).toBe(true);
+  expect(state.errors).toEqual([]);
+});
+
+test('스크롤하면 문단이 드러나고 동작 줄이기를 켜면 숨겨진 내용을 즉시 표시한다', async ({ page }) => {
+  const state = await mockService(page);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('./');
+  await expect(page.locator('#invitation-copy p.motion-pending')).toHaveCount(3);
+  await page.mouse.wheel(0,300);
+  await expect.poll(async()=>page.locator('.cover').evaluate(el=>parseFloat(el.style.getPropertyValue('--cover-shift')))).toBeGreaterThan(0);
+  await page.locator('#invitation-copy p').first().scrollIntoViewIfNeeded();
+  await expect(page.locator('#invitation-copy p').first()).not.toHaveClass(/motion-pending/);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.locator('.motion-pending')).toHaveCount(0);
+  await expect(page.locator('.cover-image')).toHaveCSS('transform','none');
+  expect(state.errors).toEqual([]);
 });

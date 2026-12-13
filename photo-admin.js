@@ -1,5 +1,7 @@
 import { browserStorage, PHOTO_CATEGORIES, PhotoApi } from './photo-api.js';
 import { PhotoPicker } from './photo-upload.js';
+import { initRsvpAdmin } from './rsvp-admin.js';
+import { initGuestbookAdmin } from './guestbook-admin.js';
 
 const $ = selector => document.querySelector(selector);
 const api = new PhotoApi(window.WEDDING_PHOTOS, { role: 'admin', storage: browserStorage('admin') });
@@ -11,6 +13,8 @@ let listGeneration = 0;
 const login = $('#admin-login-form');
 const uploadForm = $('#admin-upload-form');
 const uploadSubmit = $('#admin-upload-submit');
+const rsvpAdmin = initRsvpAdmin(api, error => handleError(error));
+const guestbookAdmin = initGuestbookAdmin(api, error => handleError(error));
 const picker = new PhotoPicker({
   input: $('#admin-photo-files'), browse: $('#admin-photo-browse'), list: $('#admin-photo-selection'), status: $('#admin-photo-errors'),
   onChange(current) {
@@ -37,6 +41,14 @@ async function showDashboard() {
 }
 
 function showLogin(error = '') {
+  kind = 'gallery';
+  for (const tab of ['gallery', 'guest', 'rsvp', 'guestbook']) $(`#tab-${tab}`).setAttribute('aria-pressed', String(tab === 'gallery'));
+  $('#admin-upload').hidden = false;
+  $('#admin-photo-collection').hidden = false;
+  $('#admin-rsvp').hidden = true;
+  $('#admin-guestbook').hidden = true;
+  rsvpAdmin.clear();
+  guestbookAdmin.clear();
   $('#admin-login').hidden = false;
   $('#admin-dashboard').hidden = true;
   $('#login-error').textContent = error;
@@ -220,11 +232,16 @@ uploadForm.addEventListener('submit', async event => {
   } finally { setBusy(false); }
 });
 
-for (const tabKind of ['gallery', 'guest']) $(`#tab-${tabKind}`).addEventListener('click', () => {
+for (const tabKind of ['gallery', 'guest', 'rsvp', 'guestbook']) $(`#tab-${tabKind}`).addEventListener('click', () => {
   if (busy) return;
   kind = tabKind;
-  for (const candidate of ['gallery', 'guest']) $(`#tab-${candidate}`).setAttribute('aria-pressed', String(candidate === kind));
+  for (const candidate of ['gallery', 'guest', 'rsvp', 'guestbook']) $(`#tab-${candidate}`).setAttribute('aria-pressed', String(candidate === kind));
   $('#admin-upload').hidden = kind !== 'gallery';
+  $('#admin-photo-collection').hidden = !['gallery', 'guest'].includes(kind);
+  $('#admin-rsvp').hidden = kind !== 'rsvp';
+  $('#admin-guestbook').hidden = kind !== 'guestbook';
+  if (kind === 'rsvp') { listGeneration++; rsvpAdmin.open(); return; }
+  if (kind === 'guestbook') { listGeneration++; guestbookAdmin.open(); return; }
   $('#collection-kicker').textContent = kind === 'gallery' ? 'OUR GALLERY' : 'THROUGH THEIR EYES';
   $('#admin-collection-title').textContent = kind === 'gallery' ? '청첩장에 담을 사진' : '하객이 전한 사진';
   $('#collection-description').textContent = kind === 'gallery' ? '공개한 사진은 청첩장에 바로 반영됩니다. 표지 사진도 이곳에서 선택하세요.' : '이 사진과 메시지는 관리자만 확인할 수 있습니다. 사진을 눌러 크게 보거나 저장하세요.';

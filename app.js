@@ -1,11 +1,15 @@
 import { calendarDays, celebrationStatus, countdownTo, createCalendarEvent, formatWeddingDate, weddingParts } from './wedding-utils.js';
 import { PhotoApi } from './photo-api.js';
 import { initGuestPhotos } from './guest-photos.js';
+import { initInvitationMotion } from './motion.js';
+import { initRsvp } from './rsvp.js';
+import { initGuestbook } from './guestbook.js';
 
 const config = window.WEDDING;
 const photoApi = new PhotoApi(window.WEDDING_PHOTOS);
 let galleryPhotos = [...config.gallery];
 let galleryFilter = '전체';
+let motion;
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 const make = (tag, className, text) => {
@@ -31,9 +35,13 @@ function fillDetails() {
   $('#cover-image').style.objectPosition = config.cover.position;
   $('#naver-map').href = `https://map.naver.com/p/search/${encodeURIComponent(config.venue.name)}`;
   $('#kakao-map').href = `https://map.kakao.com/link/search/${encodeURIComponent(config.venue.name)}`;
+  $('#google-map').href = `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${config.venue.name} ${config.venue.address}` })}`;
+  $('#tmap-map').href = `tmap://search?name=${encodeURIComponent(config.venue.name)}`;
+  $('#venue-live-map').src = `https://maps.google.com/maps?${new URLSearchParams({ q: `${config.venue.name} ${config.venue.address}`, z: '16', output: 'embed' })}`;
 
   const { year, month, day } = weddingParts(config.date);
-  $('.cover-year').textContent = year;
+  $('.cover-top .eyebrow').textContent = `${year}. ${String(month).padStart(2, '0')}. ${String(day).padStart(2, '0')} ${new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(new Date(config.date)).toUpperCase()}`;
+  $('.cover-year').textContent = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(config.date));
   const monthShort = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', month: 'short' }).format(new Date(config.date));
   const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'long' }).format(new Date(config.date));
   const coverDate = $('.cover-date');
@@ -55,7 +63,7 @@ function fillDetails() {
     const row = make('p');
     const parents = make('span');
     parents.append(document.createTextNode(`${person.father} `), make('b', '', '·'), document.createTextNode(` ${person.mother}`));
-    row.append(parents, make('span', 'relation', `의 ${person.relation}`), make('strong', '', person.name.slice(1)));
+    row.append(parents, make('span', 'relation', `의 ${person.relation}`), make('strong', '', person.name));
     return row;
   }));
 }
@@ -173,6 +181,7 @@ function renderGallery() {
     button.addEventListener('click', () => showImage(photo.src, img.alt, index));
     $('#gallery-grid').append(button);
   });
+  motion?.refresh();
 }
 
 async function loadCloudGallery() {
@@ -240,6 +249,40 @@ function renderAccounts() {
   }
 }
 
+function setupExtras() {
+  const notices = (config.notices || []).filter(notice => notice.title && notice.content);
+  $('#notices').hidden = !notices.length;
+  for (const notice of notices) {
+    const details = make('details');
+    const summary = make('summary', '', notice.title);
+    const plus = make('span', 'details-plus');
+    plus.setAttribute('aria-hidden', 'true');
+    summary.append(plus);
+    details.append(summary, make('p', '', notice.content));
+    $('#notice-list').append(details);
+  }
+  if (!config.music?.src) return;
+  const source = new URL(config.music.src, document.baseURI);
+  if (!['http:', 'https:'].includes(source.protocol)) return;
+  const audio = new Audio(source.href);
+  audio.loop = true;
+  audio.preload = 'none';
+  const button = $('#music-toggle');
+  button.hidden = false;
+  function update() {
+    button.setAttribute('aria-pressed', String(!audio.paused));
+    button.setAttribute('aria-label', audio.paused ? '배경음악 재생' : '배경음악 일시정지');
+  }
+  button.addEventListener('click', async () => {
+    if (audio.paused) {
+      try { await audio.play(); } catch { notify('음악을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+    } else audio.pause();
+    update();
+  });
+  audio.addEventListener('play', update);
+  audio.addEventListener('pause', update);
+}
+
 function setupActions() {
   $('#calendar-button').addEventListener('click', () => {
     const blob = new Blob([createCalendarEvent(config)], { type: 'text/calendar;charset=utf-8' });
@@ -276,6 +319,16 @@ function setupActions() {
     if (event.key === 'ArrowLeft') { event.preventDefault(); navigateGallery(-1); }
     if (event.key === 'ArrowRight') { event.preventDefault(); navigateGallery(1); }
   });
+  let swipeStart;
+  imageDialog.addEventListener('touchstart', event => { const touch = event.changedTouches[0]; swipeStart = { x: touch.clientX, y: touch.clientY }; }, { passive: true });
+  imageDialog.addEventListener('touchend', event => {
+    if (!swipeStart || activeGallery === null) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - swipeStart.x;
+    const dy = touch.clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) navigateGallery(dx < 0 ? 1 : -1);
+  }, { passive: true });
   for (const [dialogId, closeId] of [['image-dialog', 'image-close'], ['contact-dialog', 'contact-close'], ['copy-dialog', 'copy-close']]) {
     const dialog = $(`#${dialogId}`);
     $(`#${closeId}`).addEventListener('click', () => dialog.close());
@@ -285,35 +338,19 @@ function setupActions() {
   $('#contact-button').addEventListener('click', () => openDialog($('#contact-dialog')));
 }
 
-function setupReveal() {
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.remove('pending');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.08 });
-  $$('.reveal').forEach(element => { element.classList.add('pending'); observer.observe(element); });
-  // Hash navigation and browser find can jump directly into a section.
-  const revealHash = () => {
-    const target = document.getElementById(location.hash.slice(1));
-    target?.querySelectorAll('.reveal').forEach(element => element.classList.remove('pending'));
-  };
-  window.addEventListener('hashchange', revealHash);
-  revealHash();
-}
-
 fillDetails();
 renderCalendar();
 renderGallery();
 loadCloudGallery();
 $('#gallery-retry').addEventListener('click', loadCloudGallery);
-initGuestPhotos(window.WEDDING_PHOTOS);
+const guestApi = initGuestPhotos(window.WEDDING_PHOTOS);
+initRsvp(guestApi, config);
+initGuestbook(guestApi, config);
 renderContacts();
 renderAccounts();
+setupExtras();
 setupActions();
 updateCountdown();
 setInterval(updateCountdown, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) updateCountdown(); });
-setupReveal();
+motion = initInvitationMotion();

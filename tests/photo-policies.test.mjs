@@ -38,6 +38,9 @@ before(async () => {
   await db.exec(await readFile(new URL('../supabase/setup.sql', import.meta.url), 'utf8'));
   await db.query('insert into wedding_private.admins(user_id) values($1)', [admin]);
   await db.exec("update wedding_private.upload_settings set opens_at = now() - interval '1 day', closes_at = now() + interval '1 day', per_guest_limit = 2");
+  await db.exec(await readFile(new URL('../supabase/rsvp.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/guestbook.sql', import.meta.url), 'utf8'));
+  await db.exec("update wedding_private.rsvp_settings set opens_at=now()-interval '1 day',closes_at=now()+interval '1 day'; update wedding_private.guestbook_settings set closes_at=now()+interval '1 day'");
 });
 after(async () => { await db?.close(); });
 
@@ -118,4 +121,65 @@ test('사진 순서를 앞뒤로 옮기면 정렬 순서가 실제로 바뀐다'
   assert.deepEqual(await order(), [ids[4], ids[3]]);
   await asUser('authenticated', admin, 'select public.manage_wedding_photo($1,$2)', [ids[4], 'down']);
   assert.deepEqual(await order(), [ids[3], ids[4]]);
+});
+
+test('참석 응답은 본인과 관리자만 조회하며 재제출은 같은 응답을 수정한다', async () => {
+  assert.equal((await asUser('anon', null, 'select public.wedding_rsvp_available() as available')).rows[0].available, true);
+  const query = 'select public.submit_wedding_rsvp($1,$2,$3,$4,$5,$6) as receipt';
+  const first = (await asUser('authenticated', guest, query, ['친구 은지',true,'groom',3,'축하합니다',true])).rows[0].receipt;
+  await asUser('authenticated', other, query, ['친구 지은',false,'bride',0,'마음으로 축하해요',true]);
+  const second = (await asUser('authenticated', guest, query, ['친구 은지',true,'groom',2,'인원 수정합니다',true])).rows[0].receipt;
+  assert.equal(first.id, second.id);
+  assert.equal((await asUser('authenticated', guest, 'select * from public.wedding_rsvps')).rows.length,1);
+  assert.equal((await asUser('authenticated', guest, 'select public.my_wedding_rsvp() as response')).rows[0].response.party_size,2);
+  await assert.rejects(asUser('anon',null,'select * from public.wedding_rsvps'),/permission denied/);
+  await assert.rejects(asUser('authenticated',guest,'select public.list_wedding_rsvps()'),/ADMIN_REQUIRED/);
+  await assert.rejects(asUser('authenticated',guest,'update public.wedding_rsvps set party_size=10'),/permission denied/);
+});
+
+test('참석 응답의 동의·이름·인원·등록 기간을 서버에서 검사한다', async () => {
+  const query='select public.submit_wedding_rsvp($1,$2,$3,$4,$5,$6)';
+  for(const values of [[' ',true,'groom',1,'',true],['친구',true,'groom',11,'',true],['친구',false,'bride',1,'',true],['친구',true,'other',1,'',true],['친구',true,'groom',1,'',false]]) {
+    await assert.rejects(asUser('authenticated',guest,query,values),/INVALID_RSVP/);
+  }
+  await db.exec('update wedding_private.rsvp_settings set enabled=false');
+  assert.equal((await asUser('anon',null,'select public.wedding_rsvp_available() as available')).rows[0].available,false);
+  await assert.rejects(asUser('authenticated',guest,query,['친구',true,'groom',1,'',true]),/RSVP_CLOSED/);
+  await db.exec('update wedding_private.rsvp_settings set enabled=true');
+});
+
+test('관리자의 참석 통계는 동행 인원을 포함하고 필터와 이름 검색을 적용한다', async () => {
+  const all=(await asUser('authenticated',admin,'select public.list_wedding_rsvps() as result')).rows[0].result;
+  assert.deepEqual(all.summary,{responses:2,attending:1,declined:1,guests:2,groom_guests:2,bride_guests:0});
+  const filtered=(await asUser('authenticated',admin,'select public.list_wedding_rsvps(0,false,null,$1) as result',['지은'])).rows[0].result;
+  assert.equal(filtered.total,1);
+  assert.equal(filtered.items[0].guest_name,'친구 지은');
+  assert.equal((await asUser('authenticated',admin,'select public.list_wedding_rsvps(0,null,null,$1) as result',['%'])).rows[0].result.total,0);
+});
+
+test('방명록의 공개 조회에는 인증 사용자 번호가 포함되지 않는다', async () => {
+  await asUser('authenticated',guest,'select public.post_wedding_message($1,$2,$3,true)',[ids[5],'친구','행복한 시작을 축하해요']);
+  const result=(await asUser('anon',null,'select public.list_wedding_messages() as result')).rows[0].result;
+  assert.equal(result.items[0].message,'행복한 시작을 축하해요');
+  assert.equal(result.items[0].is_mine,false);
+  assert.equal(Object.hasOwn(result.items[0],'owner_id'),false);
+  await assert.rejects(asUser('anon',null,'select * from public.wedding_guestbook'),/permission denied/);
+  await assert.rejects(asUser('authenticated',other,'select public.manage_wedding_message($1,$2)',[ids[5],'delete']),/ADMIN_REQUIRED/);
+  await assert.rejects(asUser('authenticated',guest,'select public.post_wedding_message($1,$2,$3,true)',[ids[6],'친구','새로운 축하']),/GUESTBOOK_COOLDOWN/);
+});
+
+test('방명록은 본인 수정·삭제와 관리자 숨김·복원을 구분한다', async () => {
+  await asUser('authenticated',admin,'select public.manage_wedding_message($1,$2)',[ids[5],'hide']);
+  assert.equal((await asUser('anon',null,'select public.list_wedding_messages() as result')).rows[0].result.items.length,0);
+  const mine=(await asUser('authenticated',guest,'select public.list_wedding_messages() as result')).rows[0].result.items[0];
+  assert.equal(mine.is_mine,true);
+  assert.equal(mine.hidden,true);
+  await asUser('authenticated',guest,'select public.post_wedding_message($1,$2,$3,true)',[ids[5],'친구','수정한 축하']);
+  assert.equal((await asUser('anon',null,'select public.list_wedding_messages() as result')).rows[0].result.items.length,0);
+  await asUser('authenticated',admin,'select public.manage_wedding_message($1,$2)',[ids[5],'show']);
+  assert.equal((await asUser('anon',null,'select public.list_wedding_messages() as result')).rows[0].result.items[0].message,'수정한 축하');
+  await asUser('authenticated',guest,'select public.manage_wedding_message($1,$2)',[ids[5],'delete']);
+  assert.equal((await db.query('select count(*)::int as count from public.wedding_guestbook')).rows[0].count,0);
+  await db.exec('update wedding_private.guestbook_limits set total=5');
+  await assert.rejects(asUser('authenticated',guest,'select public.post_wedding_message($1,$2,$3,true)',[ids[6],'친구','제한 이후 글']),/GUESTBOOK_LIMIT/);
 });

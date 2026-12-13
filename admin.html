@@ -6,12 +6,13 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f8f7f2">
-  <title>민수와 지성 · 사진 관리</title>
+  <title>민수와 지성 · 청첩장 관리</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./photos.css">
+  <link rel="stylesheet" href="./invitation.css">
   <script src="./photo.config.js" defer></script>
   <script src="./photo-admin.js" type="module"></script>
 </head>
@@ -34,7 +35,7 @@
 
     <section id="admin-dashboard" hidden>
       <div class="admin-account"><span id="admin-user"></span><button id="admin-logout" class="text-button" type="button">로그아웃</button></div>
-      <nav class="admin-tabs" aria-label="사진 관리 종류"><button id="tab-gallery" type="button" aria-pressed="true">청첩장 갤러리</button><button id="tab-guest" type="button" aria-pressed="false">하객이 전한 사진</button></nav>
+      <nav class="admin-tabs" aria-label="청첩장 관리 종류"><button id="tab-gallery" type="button" aria-pressed="true">청첩장 갤러리</button><button id="tab-guest" type="button" aria-pressed="false">하객이 전한 사진</button><button id="tab-rsvp" type="button" aria-pressed="false">참석 응답</button><button id="tab-guestbook" type="button" aria-pressed="false">방명록</button></nav>
       <section class="admin-upload" id="admin-upload" aria-labelledby="admin-upload-title">
         <div class="admin-section-heading"><div><p class="section-kicker">ADD YOUR MOMENTS</p><h2 id="admin-upload-title">두 분의 사진 추가하기</h2></div><span class="admin-small-label">한 번에 최대 10장</span></div>
         <p class="admin-description">사진을 추가한 뒤 공개할 사진을 골라 주세요.<br>웨딩 사진, 함께한 일상, 소중한 순간으로 나눌 수 있습니다.</p>
@@ -48,7 +49,7 @@
         </form>
       </section>
 
-      <section class="admin-collection" aria-labelledby="admin-collection-title">
+      <section class="admin-collection" id="admin-photo-collection" aria-labelledby="admin-collection-title">
         <div class="admin-section-heading"><div><p class="section-kicker" id="collection-kicker">OUR GALLERY</p><h2 id="admin-collection-title">청첩장에 담을 사진</h2></div><button class="text-button" type="button" id="admin-refresh">새로고침 ↻</button></div>
         <p class="admin-description" id="collection-description">공개한 사진은 청첩장에 바로 반영됩니다. 표지 사진도 이곳에서 선택하세요.</p>
         <label class="archive-toggle"><input type="checkbox" id="show-archived">보관한 사진 보기</label>
@@ -57,6 +58,15 @@
         <div class="admin-empty" id="admin-empty" hidden><span aria-hidden="true">✳</span><p>아직 담긴 사진이 없습니다.</p></div>
         <button class="button button-outline admin-more" id="admin-more" type="button" hidden>사진 더 보기</button>
       </section>
+      <section class="admin-collection" id="admin-rsvp" aria-labelledby="admin-rsvp-title" hidden>
+        <div class="admin-section-heading"><div><p class="section-kicker">OUR GUESTS</p><h2 id="admin-rsvp-title">참석 의사 응답</h2></div><button class="text-button" id="rsvp-admin-refresh" type="button">새로고침 ↻</button></div>
+        <p class="admin-description">참석 인원은 응답자 본인과 동행 인원을 모두 포함합니다.</p>
+        <div class="rsvp-summary"><div><strong id="rsvp-stat-responses">0</strong><span>전체 응답</span></div><div><strong id="rsvp-stat-attending">0</strong><span>참석 응답</span></div><div><strong id="rsvp-stat-guests">0</strong><span>참석 인원</span></div><div><strong id="rsvp-stat-declined">0</strong><span>불참 응답</span></div></div>
+        <p class="admin-description" id="rsvp-side-counts"></p>
+        <div class="rsvp-admin-filters"><select id="rsvp-filter-attendance" aria-label="참석 여부 필터"><option value="all">참석 여부 전체</option><option value="yes">참석</option><option value="no">불참</option></select><select id="rsvp-filter-side" aria-label="신랑측 신부측 필터"><option value="">양측 전체</option><option value="groom">신랑측</option><option value="bride">신부측</option></select><input id="rsvp-filter-name" type="search" maxlength="100" placeholder="성함 검색" aria-label="참석 응답 성함 검색"></div>
+        <p class="photo-inline-status" id="rsvp-admin-status" role="status"></p><div class="rsvp-response-list" id="rsvp-admin-list"></div><p class="rsvp-admin-empty" id="rsvp-admin-empty" hidden>아직 등록된 응답이 없습니다.</p><button class="button button-outline admin-more" id="rsvp-admin-more" type="button" hidden>응답 더 보기</button>
+      </section>
+      <section class="admin-collection" id="admin-guestbook" aria-labelledby="admin-guestbook-title" hidden><div class="admin-section-heading"><div><p class="section-kicker">WORDS OF LOVE</p><h2 id="admin-guestbook-title">축하 방명록 관리</h2></div><button class="text-button" id="guestbook-admin-refresh" type="button">새로고침 ↻</button></div><p class="admin-description">공개된 글을 비공개로 보관하거나 삭제할 수 있습니다.</p><p class="photo-inline-status" id="guestbook-admin-status" role="status"></p><div class="rsvp-response-list" id="guestbook-admin-list"></div><button class="button button-outline admin-more" id="guestbook-admin-more" type="button" hidden>축하 글 더 보기</button></section>
     </section>
     <footer class="admin-footer">A PLACE FOR OUR FOREVER MEMORIES</footer>
   </main>

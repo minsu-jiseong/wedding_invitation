@@ -8,7 +8,7 @@
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
-    "check": "node --check app.js && node --check wedding.config.js && node --check photo-api.js && node --check photo-upload.js && node --check guest-photos.js && node --check photo-admin.js && node --test tests/*.test.mjs",
+    "check": "node --check app.js && node --check wedding.config.js && node --check photo-api.js && node --check photo-upload.js && node --check guest-photos.js && node --check photo-admin.js && node --check motion.js && node --check rsvp.js && node --check rsvp-admin.js && node --check guestbook.js && node --check guestbook-admin.js && node --test tests/*.test.mjs",
     "test:browser": "playwright test"
   },
   "engines": {

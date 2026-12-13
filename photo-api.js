@@ -31,6 +31,14 @@ export class PhotoApiError extends Error {
 function friendlyError(data, status) {
   const detail = `${data?.message || ''} ${data?.msg || ''} ${data?.error_description || ''} ${data?.error || ''}`;
   const messages = {
+    GUESTBOOK_COOLDOWN: '새 글은 30초 뒤에 작성해 주세요.',
+    GUESTBOOK_LIMIT: '작성 가능한 축하 글 수를 모두 사용했습니다.',
+    GUESTBOOK_CLOSED: '축하 글 접수가 마감되었습니다.',
+    INVALID_GUESTBOOK: '성함과 축하 글을 확인해 주세요.',
+    GUESTBOOK_LOGIN_REQUIRED: '축하 글 전송 연결을 확인해 주세요.',
+    RSVP_CLOSED: '참석 응답 기간이 마감되었습니다.',
+    INVALID_RSVP: '참석 응답 내용을 확인해 주세요.',
+    RSVP_LOGIN_REQUIRED: '참석 응답 연결을 다시 확인해 주세요.',
     UPLOADS_CLOSED: '현재 사진을 받는 기간이 아니에요.',
     PHOTO_LIMIT: '이 기기에서 등록할 수 있는 사진 수를 모두 사용했어요.',
     ADMIN_REQUIRED: '사진을 관리할 권한이 없는 계정입니다.',

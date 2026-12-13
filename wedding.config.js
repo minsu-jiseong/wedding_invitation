@@ -30,6 +30,14 @@ window.WEDDING = Object.freeze({
   // 실제 사진을 추가하면 갤러리가 자동으로 나타납니다.
   // { src: './assets/photo-01.jpg', alt: '함께 웃는 민수와 지성' }
   gallery: [],
+  rsvp: { enabled: true, autoOpen: true, delay: 1800 },
+  guestbook: { enabled: true },
+  // 사용할 권한이 있는 음원을 assets/에 넣고 src를 입력하면 재생 버튼이 표시됩니다.
+  music: { src: '' },
+  notices: [
+    { title: '예식 안내', content: '2027년 5월 1일 토요일 오전 11시, 노블발렌티 대치에서 예식을 올립니다. 함께해 주시는 모든 분께 감사드립니다.' },
+    { title: '사진으로 추억 나누기', content: '하객 사진 등록에서 촬영하거나 앨범의 사진을 전해 주세요. 보내주신 사진과 메시지는 신랑·신부만 확인합니다.' }
+  ],
   // 연락처를 입력한 사람만 연락하기 창에 표시됩니다.
   // { label: '신랑 손민수', phone: '010-0000-0000' }
   contacts: [],
