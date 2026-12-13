@@ -69,7 +69,7 @@ window.WEDDING_PHOTOS = Object.freeze({
 ## 6. 사진 관리
 
 - 로컬: http://localhost:4173/admin.html
-- GitHub Pages: https://msson-js.github.io/wedding_invitation_ms/admin.html
+- GitHub Pages: https://minsu-jiseong.github.io/wedding_invitation/admin.html
 
 **청첩장 갤러리**에서 사진 여러 장 추가, 분류·설명 수정, 공개·비공개, 표지, 순서를 관리합니다. **하객이 전한 사진**에서 전송자 이름·메시지·사진을 확인하고 확대하거나 개별 저장할 수 있습니다.
 

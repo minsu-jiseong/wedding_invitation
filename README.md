@@ -20,7 +20,7 @@ Node.js 20 이상에서 실행합니다. 의존성 설치는 필요 없습니다
 npm run dev
 ```
 
-http://localhost:4173 에서 확인합니다. 프로젝트 하위 경로는 http://localhost:4173/wedding_invitation_ms/ 에서 확인할 수 있습니다.
+http://localhost:4173 에서 확인합니다. 프로젝트 하위 경로는 http://localhost:4173/wedding_invitation/ 에서 확인할 수 있습니다.
 
 Windows PowerShell에서 `npm.ps1` 실행이 제한되면 `npm.cmd run dev`처럼 실행하세요.
 
@@ -29,7 +29,7 @@ Windows PowerShell에서 `npm.ps1` 실행이 제한되면 `npm.cmd run dev`처�
 1. 변경된 파일을 `main` 브랜치에 커밋하고 GitHub에 푸시합니다.
 2. 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 선택합니다.
 3. **Actions** 탭에서 `Deploy wedding invitation to GitHub Pages` 실행을 확인합니다. 필요하면 **Run workflow**를 누릅니다.
-4. 공개 주소: https://msson-js.github.io/wedding_invitation_ms/
+4. 공개 주소: https://minsu-jiseong.github.io/wedding_invitation/
 
 워크플로는 테스트 도구 설치와 날짜·사진 권한 검증, 정적 빌드 후 `dist/`만 배포합니다. 로컬 참고 자료, 테스트, SQL 설정 파일, `.git`은 배포되지 않습니다. 저장소 이름이나 계정이 바뀌면 `index.html`의 `og:url`, `og:image`, canonical 주소도 함께 수정하세요. 브랜치 이름이 `main`이 아니라면 `.github/workflows/pages.yml`의 대상 브랜치도 변경하세요.
 

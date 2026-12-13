@@ -67,7 +67,7 @@ test('페이지의 기본 정보와 공유 메타데이터도 실제 예식 정�
     assert.ok(html.includes(person.father));
     assert.ok(html.includes(person.mother));
   }
-  assert.match(html, /https:\/\/msson-js.github.io\/wedding_invitation_ms\/assets\/cover.jpg/);
+  assert.match(html, /https:\/\/minsu-jiseong.github.io\/wedding_invitation\/assets\/cover.jpg/);
   assert.ok(!html.includes('user-scalable=no'));
   assert.ok(!html.includes('maximum-scale=1'));
 });

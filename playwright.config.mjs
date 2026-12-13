@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   use: {
-    baseURL: 'http://127.0.0.1:4181/wedding_invitation_ms/',
+    baseURL: 'http://127.0.0.1:4181/wedding_invitation/',
     browserName: 'chromium',
     channel: process.platform === 'win32' ? 'chrome' : undefined,
     headless: true,

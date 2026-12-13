@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const port = Number(process.env.PORT || 4173);
-const prefix = '/wedding_invitation_ms';
+const prefix = '/wedding_invitation';
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const publicFiles = new Set(['index.html', 'admin.html', 'styles.css', 'photos.css', 'app.js', 'wedding-utils.js', 'wedding.config.js', 'photo.config.js', 'photo-api.js', 'photo-upload.js', 'guest-photos.js', 'photo-admin.js']);
 
