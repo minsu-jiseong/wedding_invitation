@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f2">
+  <meta name="theme-color" content="#fffdf9">
   <meta name="description" content="손민수와 전지성, 저희 결혼합니다. 2027년 5월 1일 토요일 오전 11시 · 노블발렌티 대치">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
@@ -147,13 +147,25 @@
           <p id="venue-detail">S TOWER B1층</p>
           <a class="venue-phone" id="venue-phone" href="tel:025390400">TEL. 02-539-0400</a>
         </div>
-        <div class="venue-live-map"><iframe id="venue-live-map" title="노블발렌티 대치 위치 지도" src="https://maps.google.com/maps?q=%EB%85%B8%EB%B8%94%EB%B0%9C%EB%A0%8C%ED%8B%B0%20%EB%8C%80%EC%B9%98%20%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EC%98%81%EB%8F%99%EB%8C%80%EB%A1%9C%20325&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+        <figure class="venue-map-card">
+          <div class="venue-live-map" id="venue-live-map" role="region" aria-label="노블발렌티 대치 위치 카카오맵">
+            <!-- 카카오맵 '지도 퍼가기'(HTML 태그 복사)로 만든 지도입니다. 개발자 키가 필요하지 않습니다. -->
+            <div id="daumRoughmapContainer1797138945233" class="root_daum_roughmap root_daum_roughmap_landing"></div>
+            <script charset="UTF-8" class="daum_roughmap_loader_script" src="https://t1.kakaocdn.net/kakaomapweb/roughmap/loader/prod/roughmapLoader.js" onerror="document.getElementById('venue-live-map').classList.add('is-fallback')"></script>
+            <script charset="UTF-8">try { new daum.roughmap.Lander({ timestamp: '1797138945233', key: '6n4xe6wmj9o', mapWidth: '640', mapHeight: '360' }).render(); } catch { document.getElementById('venue-live-map').classList.add('is-fallback'); }</script>
+            <button class="venue-map-fallback" type="button" data-open-venue-map>
+              <img src="./assets/venue-map.jpg" alt="" loading="lazy" width="1280" height="2390">
+              <span>지도를 불러오지 못했어요 · 예식장 약도 보기</span>
+            </button>
+          </div>
+          <figcaption>지도를 움직여 주변을 살펴보실 수 있어요</figcaption>
+        </figure>
         <img src="./assets/venue-map.jpg" id="venue-map" alt="노블발렌티 대치 공식 약도. 2호선 삼성역 3번 출구에서 영동대로를 따라 도보 약 7분, 휘문고교 사거리 건너편." loading="lazy" width="1280" height="2390" hidden>
         <div class="map-links">
-          <a id="naver-map" href="https://map.naver.com/p/search/노블발렌티%20대치" target="_blank" rel="noopener noreferrer"><span class="map-brand naver">N</span>네이버 지도<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-          <a id="kakao-map" href="https://map.kakao.com/link/search/노블발렌티%20대치" target="_blank" rel="noopener noreferrer"><span class="map-brand kakao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12A7 7 0 0 0 5 9c0 6 7 12 7 12Z"/><circle cx="12" cy="9" r="2"/></svg></span>카카오맵<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-          <a id="google-map" href="https://www.google.com/maps/search/?api=1&amp;query=노블발렌티%20대치" target="_blank" rel="noopener noreferrer"><span class="map-brand google">G</span>구글 지도<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+          <a id="kakao-map" href="https://map.kakao.com/link/search/노블발렌티%20대치" target="_blank" rel="noopener noreferrer"><span class="map-brand kakao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12A7 7 0 0 0 5 9c0 6 7 12 7 12Z"/><circle cx="12" cy="9" r="2"/></svg></span>카카오맵</a>
+          <a id="naver-map" href="https://map.naver.com/p/search/노블발렌티%20대치" target="_blank" rel="noopener noreferrer"><span class="map-brand naver">N</span>네이버 지도</a>
           <a id="tmap-map" href="tmap://search?name=노블발렌티%20대치" aria-label="티맵 앱에서 노블발렌티 대치 검색"><span class="map-brand tmap">T</span>티맵</a>
+          <a id="google-map" href="https://www.google.com/maps/search/?api=1&amp;query=노블발렌티%20대치" target="_blank" rel="noopener noreferrer"><span class="map-brand google">G</span>구글 지도</a>
         </div>
         <div class="map-secondary-actions"><button class="text-button official-map-button" id="map-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>예식장 약도 보기</button>
         <button class="text-button address-copy" id="copy-address" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></svg>주소 복사하기</button>

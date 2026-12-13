@@ -11,7 +11,7 @@ async function mockService(page, { failFirstUpload = false, deniedAdmin = false,
   page.on('pageerror', error => state.errors.push(error.message));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.route('https://fonts.gstatic.com/**', route => route.abort());
-  await page.route('https://maps.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<html lang="ko"><body>노블발렌티 대치 위치 지도</body></html>' }));
+  await page.route('https://t1.kakaocdn.net/**', route => route.fulfill({ contentType: 'text/javascript', body: 'window.daum={roughmap:{Lander:function(o){this.render=function(){var c=document.getElementById("daumRoughmapContainer"+o.timestamp);c.textContent="노블발렌티 대치 위치 지도";};}}};' }));
   await page.route('**/photo.config.js', route => route.fulfill({ contentType: 'text/javascript', body: `window.WEDDING_PHOTOS = { url: '${origin}', publishableKey: 'sb_publishable_test_browser_public', bucket: 'wedding-photos' };` }));
   await page.route(`${origin}/**`, async route => {
     const request = route.request();
@@ -261,9 +261,9 @@ test('가족 소개는 성을 포함한 이름이며 약도와 네 가지 지도
   await page.goto('./#invitation');
   await expect(page.locator('#family-list strong')).toHaveText(['손민수','전지성']);
   await expect(page.locator('#family-list .relation')).toHaveText(['의 장남','의 장녀']);
-  await expect(page.locator('#venue-live-map')).toHaveAttribute('title','노블발렌티 대치 위치 지도');
-  const source = new URL(await page.locator('#venue-live-map').getAttribute('src'));
-  expect(source.searchParams.get('q')).toContain('노블발렌티 대치 서울 강남구 영동대로 325');
+  await expect(page.locator('#venue-live-map')).toHaveAttribute('aria-label','노블발렌티 대치 위치 카카오맵');
+  await expect(page.locator('#venue-live-map .root_daum_roughmap')).toContainText('노블발렌티 대치 위치 지도');
+  await expect(page.locator('#kakao-map')).toHaveAttribute('href','https://map.kakao.com/link/map/863978973');
   await expect(page.locator('#tmap-map')).toHaveAttribute('href',/^tmap:\/\/search/);
   await page.locator('#map-button').click();
   await expect(page.locator('#image-dialog')).toBeVisible();

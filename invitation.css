@@ -270,3 +270,121 @@ body:not(.admin-page) .desktop-note { display: none; }
   .cover-title { transform: none; opacity: 1; animation: none; }
 }
 @media print { .motion-item,.motion-pending { opacity: 1; transform: none; filter: none; } .rsvp-dialog { display: none !important; } }
+
+/* ── Refined finish: readable type scale, serif headings, champagne hairlines ── */
+body:not(.admin-page) {
+  --paper: #fffdf9;
+  --ink: #3f352d;
+  --muted: #8f8378;
+  --champagne: #b39b7f;
+  --hairline: #ece4da;
+  background: #ebe5df;
+  text-rendering: optimizeLegibility;
+  word-break: keep-all;
+}
+::selection { background: #ecdfd0; color: #4a3d31; }
+.invitation-card { background: var(--paper); box-shadow: 0 1px 0 #ffffff inset, 0 24px 80px #5c49311a; }
+
+/* Cover */
+.cover::after { content: ''; position: absolute; inset: 14px; border: 1px solid #ffffff38; border-radius: 16px; pointer-events: none; }
+.cover-top .eyebrow, .cover-top .cover-year { font-size: 11px; letter-spacing: 2px; }
+.cover-script, .cover-script em { font-family: var(--english); font-size: 29px; font-style: italic; letter-spacing: 0; }
+.cover h1 { font-family: var(--serif); font-size: 25px; font-weight: 500; letter-spacing: 4px; gap: 18px; }
+.cover .name-and { font-size: 22px; color: #ffffffc4; }
+.cover-caption { font-size: 12px; letter-spacing: .4px; }
+.cover-bottom > p:not(.cover-date) { font-size: 12.5px; letter-spacing: .6px; }
+
+/* Navigation */
+.section-nav { gap: 14px; padding: 15px 10px; background: #fffdf9eb; }
+.section-nav a { font-size: 11.5px; letter-spacing: .2px; }
+.section-nav::before { background: var(--champagne); }
+
+/* Section rhythm */
+.invitation-card .section-kicker { font-family: var(--english); font-size: 13px; font-weight: 500; letter-spacing: 4px; color: var(--champagne); margin-bottom: 14px; }
+.invitation-card h2 { font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: -.3px; color: #4a3f35; }
+.invitation-card .section > h2::after, .invitation-card .reveal > h2::after { content: ''; display: block; width: 22px; height: 1px; background: #dccdbb; margin: 20px auto 0; }
+.invitation-card .letter-section h2::after { display: none; }
+.invitation-card .section-description { font-size: 13px; color: #8f8378; }
+
+/* Invitation letter */
+.invitation-copy { font-family: var(--serif); font-size: 13.5px; line-height: 2.25; letter-spacing: -.2px; color: #5f544a; }
+.family-list { font-family: var(--serif); margin-top: 46px; padding-top: 26px; border-top: 1px solid var(--hairline); }
+.family-list p > span:first-child { font-size: 13px; color: #6f6359; }
+.family-list .relation { font-size: 11.5px; color: #a6988a; }
+.family-list strong { font-size: 17px; letter-spacing: 1px; color: #3f352d; }
+
+/* Vow & calendar */
+.vow-section p { font-size: 14.5px; }
+.vow-english { font-size: 19px; }
+.wedding-date { font-size: 13px; }
+.calendar th { font-size: 11px; }
+.calendar td { font-size: 13.5px; }
+.countdown > div { width: 52px; }
+.countdown > div > span { font-size: 34px; color: #9a8470; }
+.countdown small { font-size: 9px; letter-spacing: 1.6px; }
+.countdown-caption { font-size: 12.5px; }
+.countdown-caption strong { color: #8d7259; }
+
+/* Buttons */
+.invitation-card .button { font-size: 13px; letter-spacing: .2px; border-radius: 10px; min-height: 50px; }
+.invitation-card .button-primary, .invitation-card .button-camera { background: #a88f74; border-color: #a88f74; box-shadow: 0 6px 18px #8a6d4f1f; }
+.invitation-card .button-primary:hover, .invitation-card .button-camera:hover { background: #957b60; }
+.invitation-card .text-button { font-size: 12px; }
+
+/* Location & Kakao map */
+.venue-heading h3 { font-family: var(--serif); font-size: 18px; font-weight: 500; letter-spacing: 0; color: #4a3f35; }
+.venue-heading p { font-size: 13px; }
+.venue-phone { font-size: 12.5px; letter-spacing: .3px; color: #a3917f; }
+.venue-map-card { margin: 30px 0 0; }
+.venue-live-map { position: relative; height: auto; min-height: 260px; margin: 0; border: 1px solid var(--hairline); border-radius: 16px; overflow: hidden; background: #f6f1ea; box-shadow: 0 10px 30px #6b55400f; }
+.venue-live-map .root_daum_roughmap { width: 100% !important; border: 0 !important; }
+.venue-live-map .root_daum_roughmap .wrap_map { height: 300px !important; }
+.venue-live-map .root_daum_roughmap .cont .section { border-color: var(--hairline); }
+.venue-map-fallback { display: none; position: relative; width: 100%; padding: 0; background: #fff; }
+.venue-map-fallback img { width: 100%; height: 300px; object-fit: cover; object-position: center 30%; filter: saturate(.35); }
+.venue-map-fallback span { position: absolute; left: 0; right: 0; bottom: 0; padding: 11px; font-size: 12px; color: #8d7966; background: #fffdf9ee; border-top: 1px solid var(--hairline); }
+.venue-live-map.is-fallback .root_daum_roughmap { display: none; }
+.venue-live-map.is-fallback .venue-map-fallback { display: block; }
+.venue-map-card figcaption { font-size: 11.5px; color: #b2a291; margin-top: 11px; }
+.venue-live-map.is-fallback + figcaption { display: none; }
+.map-links { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; border: 0; background: transparent; margin-top: 16px; border-radius: 0; }
+.map-links > a, .map-links > a + a { border: 1px solid var(--hairline); border-radius: 12px; background: #fffdf9; min-height: 52px; font-size: 12.5px; gap: 9px; color: #6f5c4b; transition: background .25s, border-color .25s; }
+.map-links > a:hover { background: #f8f3ed; border-color: #ddcfbf; }
+.map-links .map-brand { width: 20px; height: 20px; font-size: 11px; border-radius: 6px; }
+.map-links .kakao svg { width: 12px; height: 12px; }
+.map-secondary-actions { margin: 10px 0 20px; }
+.transport-list summary { font-size: 13.5px; color: #6f5c4b; }
+.transport-copy { font-size: 12.5px; color: #8f7f71; }
+.location-source { font-size: 11px; }
+
+/* Guest photos, RSVP, guestbook */
+.gallery-empty p { font-size: 12.5px; }
+.gallery-empty > span { font-size: 9px; letter-spacing: 2.5px; }
+.guest-photo-intro { font-family: var(--serif); font-size: 13.5px; color: #8d7b6b; }
+.guest-photo-notice, .photo-privacy { font-size: 12px; }
+.photo-file-hint { font-size: 11px; }
+.invitation-card .photo-form-fields > label { font-size: 12.5px; }
+.invitation-card .photo-form-fields .photo-consent > span, .guestbook-form .photo-consent, .rsvp-form .photo-consent { font-size: 11.5px; }
+.rsvp-section-note { font-size: 11.5px; }
+.rsvp-privacy { font-size: 10.5px; }
+.rsvp-dialog h2 { font-family: var(--serif); }
+.rsvp-choices span { font-size: 12.5px; }
+.guestbook-entry strong { font-size: 13px; }
+.guestbook-entry time { font-size: 10.5px; }
+.guestbook-entry > p { font-size: 13px; }
+.guestbook-empty { font-size: 12px; }
+.notice-list summary { font-size: 13.5px; color: #806b57; }
+.notice-list p { font-size: 12.5px; }
+
+/* Closing & footer */
+.closing-section p { font-family: var(--serif); font-size: 13.5px; color: #8a7663; }
+.closing-section .closing-names { font-size: 13.5px; }
+.share-buttons button { font-size: 12px; }
+.footer > p { font-size: 9px; letter-spacing: 3px; }
+
+@media (max-width:360px) {
+  .cover h1 { font-size: 22px; letter-spacing: 3px; }
+  .invitation-copy { font-size: 12.5px; }
+  .section-nav a { font-size: 10.5px; }
+  .map-links > a, .map-links > a + a { font-size: 12px; }
+}

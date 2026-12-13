@@ -9,6 +9,8 @@ window.WEDDING = Object.freeze({
     detail: 'S TOWER B1층',
     phone: '02-539-0400',
     officialUrl: 'https://noblevalentidaechi.co.kr/Location',
+    // 카카오맵 장소 번호. 카카오맵 연결 버튼이 이 장소를 바로 엽니다.
+    kakaoPlaceId: '863978973',
     mapImage: './assets/venue-map.jpg'
   },
   cover: {

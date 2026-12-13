@@ -34,10 +34,9 @@ function fillDetails() {
   $('#cover-image').alt = config.cover.alt;
   $('#cover-image').style.objectPosition = config.cover.position;
   $('#naver-map').href = `https://map.naver.com/p/search/${encodeURIComponent(config.venue.name)}`;
-  $('#kakao-map').href = `https://map.kakao.com/link/search/${encodeURIComponent(config.venue.name)}`;
+  $('#kakao-map').href = config.venue.kakaoPlaceId ? `https://map.kakao.com/link/map/${config.venue.kakaoPlaceId}` : `https://map.kakao.com/link/search/${encodeURIComponent(config.venue.name)}`;
   $('#google-map').href = `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${config.venue.name} ${config.venue.address}` })}`;
   $('#tmap-map').href = `tmap://search?name=${encodeURIComponent(config.venue.name)}`;
-  $('#venue-live-map').src = `https://maps.google.com/maps?${new URLSearchParams({ q: `${config.venue.name} ${config.venue.address}`, z: '16', output: 'embed' })}`;
 
   const { year, month, day } = weddingParts(config.date);
   $('.cover-top .eyebrow').textContent = `${year}. ${String(month).padStart(2, '0')}. ${String(day).padStart(2, '0')} ${new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short' }).format(new Date(config.date)).toUpperCase()}`;
@@ -66,6 +65,18 @@ function fillDetails() {
     row.append(parents, make('span', 'relation', `의 ${person.relation}`), make('strong', '', person.name));
     return row;
   }));
+}
+
+// 카카오맵 퍼가기 지도가 차단되거나 늦게 실패하면 공식 약도로 대신 보여 줍니다.
+function watchKakaoMap() {
+  const frame = $('#venue-live-map');
+  const container = frame?.querySelector('.root_daum_roughmap');
+  if (!frame || !container) return;
+  const rendered = () => container.childElementCount > 0;
+  if (rendered()) return frame.classList.add('is-ready');
+  const observer = new MutationObserver(() => { if (rendered()) { frame.classList.add('is-ready'); observer.disconnect(); } });
+  observer.observe(container, { childList: true });
+  setTimeout(() => { if (!rendered()) { observer.disconnect(); frame.classList.add('is-fallback'); } }, 9000);
 }
 
 function renderCalendar() {
@@ -308,6 +319,8 @@ function setupActions() {
     } else await copyText(data.url, '청첩장 링크를 복사했습니다.');
   });
   $('#map-button').addEventListener('click', () => showImage(config.venue.mapImage, $('#venue-map').alt));
+  $$('[data-open-venue-map]').forEach(button => button.addEventListener('click', () => showImage(config.venue.mapImage, $('#venue-map').alt)));
+  watchKakaoMap();
   $('#dialog-image').addEventListener('click', () => {
     if (activeGallery !== null) return;
     const zoomed = imageDialog.classList.toggle('is-zoomed');
