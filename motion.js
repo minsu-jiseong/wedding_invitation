@@ -8,7 +8,7 @@ export function initInvitationMotion() {
   const selectors = [
     '.section > .section-kicker', '.section > h2', '.section > .section-description',
     '.reveal > .section-kicker', '.reveal > h2', '.flower-mark', '#invitation-copy p', '#family-list p',
-    '.vow-section .reveal > *', '.wedding-date', '.calendar-heading', '.calendar', '.countdown',
+    '.wedding-date', '.calendar-heading', '.calendar', '.countdown',
     '.countdown-caption', '#calendar-button', '.gallery-filters', '.gallery-grid button', '.gallery-empty',
     '.venue-heading', '.venue-live-map', '.map-links', '.transport-list details',
     '.guest-photo-intro', '.guest-photo-illustration', '.guest-photo-notice', '.photo-pick-actions',

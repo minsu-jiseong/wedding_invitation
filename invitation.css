@@ -54,13 +54,6 @@ body:not(.admin-page) .desktop-note { display: none; }
 .invitation-card .button-primary,.invitation-card .button-camera { background: #a5917e; border-color: #a5917e; color: #fff; }
 .invitation-card .button-primary:hover,.invitation-card .button-camera:hover { background: #917c68; }
 .invitation-card .button:disabled { background: #eee9e2; border-color: #eee9e2; color: #b8aa9d; }
-.vow-section { background: #a5968a; color: #fffdfa; padding: 66px 30px 61px; }
-.vow-asterisk { color: #e7ded6; font-size: 17px; margin-bottom: 25px; }
-.vow-date { display: block; font-family: var(--english); font-weight: 400; font-size: 79px; line-height: 1.1; letter-spacing: -4px; }
-.vow-date em { font-weight: 400; font-style: italic; }
-.vow-year { font-family: var(--english); display: block; font-size: 22px; letter-spacing: 7px; margin-top: 6px; }
-.vow-section p { font-family: var(--serif); font-size: 13px; line-height: 2.2; letter-spacing: .5px; margin-top: 33px; }
-.vow-english { color: #e9e0d7; font-size: 17px; margin-top: 16px; }
 .calendar-section { background: white; }
 .wedding-date { font-size: 12px; color: #8a7f75; margin-top: 20px; }
 .calendar-heading { border: 0; margin: 32px 0 10px; padding-top: 0; color: #ad9b8a; }
@@ -314,8 +307,6 @@ body:not(.admin-page) {
 .family-list strong { font-size: 17px; letter-spacing: 1px; color: #3f352d; }
 
 /* Vow & calendar */
-.vow-section p { font-size: 14.5px; }
-.vow-english { font-size: 19px; }
 .wedding-date { font-size: 13px; }
 .calendar th { font-size: 11px; }
 .calendar td { font-size: 13.5px; }
