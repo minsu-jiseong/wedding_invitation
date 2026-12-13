@@ -148,3 +148,18 @@
 }
 @media (max-width: 360px) { .section-nav { gap: 9px; } .section-nav a { font-size: 10px; } .photo-pick-actions { gap: 7px; } }
 @media print { .guest-photo-section, .admin-page { display: none; } }
+
+/* 관리자: 표지 사진 */
+.admin-cover-body { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: center; margin-top: 18px; }
+.admin-cover-preview { margin: 0; text-align: center; }
+.admin-cover-preview img { width: 180px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; box-shadow: 0 8px 24px #2e3a2b1f; background: #5e6657; }
+.admin-cover-preview figcaption { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.admin-cover-actions { display: grid; gap: 10px; justify-items: start; }
+.admin-cover-actions .button { min-width: 220px; }
+.admin-cover-actions .admin-note { font-size: 12px; color: var(--muted); margin: 0; }
+@media (max-width: 560px) {
+  .admin-cover-body { grid-template-columns: 1fr; justify-items: center; }
+  .admin-cover-actions { justify-items: stretch; width: 100%; }
+  .admin-cover-actions .button { min-width: 0; width: 100%; }
+  .admin-cover-actions .admin-note { text-align: center; }
+}

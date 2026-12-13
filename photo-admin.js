@@ -1,5 +1,5 @@
-import { browserStorage, PHOTO_CATEGORIES, PhotoApi } from './photo-api.js';
-import { PhotoPicker } from './photo-upload.js';
+import { browserStorage, PHOTO_CATEGORIES, PhotoApi, validatePhoto } from './photo-api.js';
+import { PhotoPicker, preparePhoto } from './photo-upload.js';
 import { initRsvpAdmin } from './rsvp-admin.js';
 import { initGuestbookAdmin } from './guestbook-admin.js';
 
@@ -37,13 +37,62 @@ async function showDashboard() {
   $('#admin-login').hidden = true;
   $('#admin-dashboard').hidden = false;
   $('#admin-user').textContent = api.session?.user?.email || '관리자';
-  await loadPhotos();
+  await Promise.all([loadCover(), loadPhotos()]);
 }
+
+// 표지 사진: 갤러리와 같은 사진 저장 공간에 올리고, 표지로 지정합니다.
+let currentCover = null;
+let coverAttempt = null;
+async function loadCover() {
+  $('#admin-cover-status').textContent = '';
+  try {
+    currentCover = await api.adminCover();
+    $('#admin-cover-image').src = currentCover?.src || './assets/cover.jpg';
+    $('#admin-cover-state').textContent = currentCover ? '올린 사진을 표지로 쓰고 있어요.' : '기본 표지 사진을 쓰고 있어요.';
+    $('#admin-cover-reset').hidden = !currentCover;
+  } catch (error) { handleError(error, '#admin-cover-status'); }
+}
+
+$('#admin-cover-browse').addEventListener('click', () => { if (!busy) $('#admin-cover-file').click(); });
+$('#admin-cover-file').addEventListener('change', async () => {
+  const [file] = $('#admin-cover-file').files;
+  $('#admin-cover-file').value = '';
+  if (!file || busy) return;
+  const invalid = validatePhoto(file);
+  if (invalid) { $('#admin-cover-status').textContent = invalid; return; }
+  setBusy(true);
+  try {
+    // 같은 사진으로 다시 시도하면 같은 번호를 써서 사진이 두 번 저장되지 않게 합니다.
+    const key = `${file.name}:${file.size}:${file.lastModified}`;
+    if (coverAttempt?.key !== key) coverAttempt = { key, id: crypto.randomUUID(), blob: null };
+    $('#admin-cover-status').textContent = '사진을 준비하고 있어요.';
+    coverAttempt.blob ||= await preparePhoto(file);
+    await api.uploadPhoto(coverAttempt.blob, { id: coverAttempt.id, kind: 'gallery', caption: '', category: '' }, stage => { $('#admin-cover-status').textContent = `${stage}…`; });
+    await api.managePhoto(coverAttempt.id, 'cover');
+    coverAttempt = null;
+    await loadCover();
+    $('#admin-cover-status').textContent = '새 표지 사진으로 바꿨습니다. 청첩장에 바로 반영됩니다.';
+  } catch (error) { handleError(error, '#admin-cover-status'); }
+  finally { setBusy(false); }
+});
+$('#admin-cover-reset').addEventListener('click', async () => {
+  if (busy || !currentCover) return;
+  setBusy(true);
+  try {
+    // 지금 표지는 보관함으로 옮겨 두므로, 필요하면 '보관한 사진 보기'에서 다시 찾을 수 있습니다.
+    await api.managePhoto(currentCover.id, 'archive');
+    await loadCover();
+    $('#admin-cover-status').textContent = '기본 표지 사진으로 되돌렸습니다. 이전 사진은 보관함에 있습니다.';
+  } catch (error) { handleError(error, '#admin-cover-status'); }
+  finally { setBusy(false); }
+});
+$('#admin-cover-refresh').addEventListener('click', () => { if (!busy) loadCover(); });
 
 function showLogin(error = '') {
   kind = 'gallery';
   for (const tab of ['gallery', 'guest', 'rsvp', 'guestbook']) $(`#tab-${tab}`).setAttribute('aria-pressed', String(tab === 'gallery'));
   $('#admin-upload').hidden = false;
+  $('#admin-cover').hidden = false;
   $('#admin-photo-collection').hidden = false;
   $('#admin-rsvp').hidden = true;
   $('#admin-guestbook').hidden = true;
@@ -153,7 +202,6 @@ function renderPhoto(photo) {
   else {
     if (photo.kind === 'gallery') {
       actions.append(actionButton(photo.published ? '비공개로 전환' : '청첩장에 공개', photo, photo.published ? 'hide' : 'publish', 'action-publish'));
-      if (!photo.is_cover) actions.append(actionButton('표지로 사용', photo, 'cover'));
       actions.append(actionButton('앞으로 ↑', photo, 'up'), actionButton('뒤로 ↓', photo, 'down'));
     }
     actions.append(actionButton('보관함으로', photo, 'archive'));
@@ -182,9 +230,9 @@ function renderPhoto(photo) {
   return card;
 }
 
-function handleError(error) {
+function handleError(error, target = '#admin-status') {
   if (error.status === 401) { api.saveSession(null); showLogin(error.message); }
-  else $('#admin-status').textContent = error.message || '처리하지 못했습니다. 다시 시도해 주세요.';
+  else $(target).textContent = error.message || '처리하지 못했습니다. 다시 시도해 주세요.';
 }
 
 async function loadPhotos(append = false) {
@@ -237,6 +285,7 @@ for (const tabKind of ['gallery', 'guest', 'rsvp', 'guestbook']) $(`#tab-${tabKi
   kind = tabKind;
   for (const candidate of ['gallery', 'guest', 'rsvp', 'guestbook']) $(`#tab-${candidate}`).setAttribute('aria-pressed', String(candidate === kind));
   $('#admin-upload').hidden = kind !== 'gallery';
+  $('#admin-cover').hidden = kind !== 'gallery';
   $('#admin-photo-collection').hidden = !['gallery', 'guest'].includes(kind);
   $('#admin-rsvp').hidden = kind !== 'rsvp';
   $('#admin-guestbook').hidden = kind !== 'guestbook';
@@ -244,7 +293,7 @@ for (const tabKind of ['gallery', 'guest', 'rsvp', 'guestbook']) $(`#tab-${tabKi
   if (kind === 'guestbook') { listGeneration++; guestbookAdmin.open(); return; }
   $('#collection-kicker').textContent = kind === 'gallery' ? 'OUR GALLERY' : 'THROUGH THEIR EYES';
   $('#admin-collection-title').textContent = kind === 'gallery' ? '청첩장에 담을 사진' : '하객이 전한 사진';
-  $('#collection-description').textContent = kind === 'gallery' ? '공개한 사진은 청첩장에 바로 반영됩니다. 표지 사진도 이곳에서 선택하세요.' : '이 사진과 메시지는 관리자만 확인할 수 있습니다. 사진을 눌러 크게 보거나 저장하세요.';
+  $('#collection-description').textContent = kind === 'gallery' ? '공개한 사진은 청첩장 갤러리에 바로 반영됩니다.' : '이 사진과 메시지는 관리자만 확인할 수 있습니다. 사진을 눌러 크게 보거나 저장하세요.';
   loadPhotos();
 });
 $('#admin-refresh').addEventListener('click', () => { if (!busy) loadPhotos(); });

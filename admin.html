@@ -36,6 +36,20 @@
     <section id="admin-dashboard" hidden>
       <div class="admin-account"><span id="admin-user"></span><button id="admin-logout" class="text-button" type="button">로그아웃</button></div>
       <nav class="admin-tabs" aria-label="청첩장 관리 종류"><button id="tab-gallery" type="button" aria-pressed="true">청첩장 갤러리</button><button id="tab-guest" type="button" aria-pressed="false">하객이 전한 사진</button><button id="tab-rsvp" type="button" aria-pressed="false">참석 응답</button><button id="tab-guestbook" type="button" aria-pressed="false">방명록</button></nav>
+      <section class="admin-upload admin-cover" id="admin-cover" aria-labelledby="admin-cover-title">
+        <div class="admin-section-heading"><div><p class="section-kicker">THE FIRST PAGE</p><h2 id="admin-cover-title">청첩장 표지 사진</h2></div><button class="text-button" type="button" id="admin-cover-refresh">새로고침 ↻</button></div>
+        <p class="admin-description">청첩장을 열면 가장 먼저 보이는 전체 화면 사진입니다.<br>새 사진을 고르면 바로 표지로 바뀌고, 갤러리에는 따로 나오지 않습니다.</p>
+        <div class="admin-cover-body">
+          <figure class="admin-cover-preview"><img id="admin-cover-image" src="./assets/cover.jpg" alt="지금 쓰고 있는 표지 사진"><figcaption id="admin-cover-state">기본 표지 사진을 쓰고 있어요.</figcaption></figure>
+          <div class="admin-cover-actions">
+            <input class="visually-hidden" id="admin-cover-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="표지로 쓸 사진 선택">
+            <button class="button button-primary" id="admin-cover-browse" type="button">새 표지 사진 고르기</button>
+            <button class="button button-outline" id="admin-cover-reset" type="button" hidden>기본 사진으로 되돌리기</button>
+            <p class="admin-note">세로 사진이 잘 어울립니다. JPG, PNG, WebP · 20MB 이하</p>
+            <p class="photo-inline-status" id="admin-cover-status" role="status"></p>
+          </div>
+        </div>
+      </section>
       <section class="admin-upload" id="admin-upload" aria-labelledby="admin-upload-title">
         <div class="admin-section-heading"><div><p class="section-kicker">ADD YOUR MOMENTS</p><h2 id="admin-upload-title">두 분의 사진 추가하기</h2></div><span class="admin-small-label">한 번에 최대 10장</span></div>
         <p class="admin-description">사진을 추가한 뒤 공개할 사진을 골라 주세요.<br>웨딩 사진, 함께한 일상, 소중한 순간으로 나눌 수 있습니다.</p>
@@ -51,7 +65,7 @@
 
       <section class="admin-collection" id="admin-photo-collection" aria-labelledby="admin-collection-title">
         <div class="admin-section-heading"><div><p class="section-kicker" id="collection-kicker">OUR GALLERY</p><h2 id="admin-collection-title">청첩장에 담을 사진</h2></div><button class="text-button" type="button" id="admin-refresh">새로고침 ↻</button></div>
-        <p class="admin-description" id="collection-description">공개한 사진은 청첩장에 바로 반영됩니다. 표지 사진도 이곳에서 선택하세요.</p>
+        <p class="admin-description" id="collection-description">공개한 사진은 청첩장 갤러리에 바로 반영됩니다.</p>
         <label class="archive-toggle"><input type="checkbox" id="show-archived">보관한 사진 보기</label>
         <p class="photo-inline-status" id="admin-status" role="status"></p>
         <div class="admin-photo-grid" id="admin-photo-grid"></div>

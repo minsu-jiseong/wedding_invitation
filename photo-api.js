@@ -200,8 +200,17 @@ export class PhotoApi {
 
   async adminPhotos(kind, offset = 0, archived = false) {
     const query = new URLSearchParams({ select: '*', kind: `eq.${kind}`, completed: 'eq.true', deleted_at: archived ? 'not.is.null' : 'is.null', order: kind === 'gallery' ? 'sort_order.asc,id.asc' : 'created_at.desc,id.desc', limit: '24', offset: String(offset) });
+    // 표지 사진은 갤러리와 따로 관리합니다.
+    if (kind === 'gallery') query.set('is_cover', 'eq.false');
     const rows = await this.request(`/rest/v1/wedding_photos?${query}`, { token: await this.token() });
     return { photos: await this.signPhotos(rows, true), hasMore: rows.length === 24 };
+  }
+
+  async adminCover() {
+    const query = new URLSearchParams({ select: '*', kind: 'eq.gallery', is_cover: 'eq.true', completed: 'eq.true', deleted_at: 'is.null', limit: '1' });
+    const rows = await this.request(`/rest/v1/wedding_photos?${query}`, { token: await this.token() });
+    const [cover] = await this.signPhotos(rows, true);
+    return cover || null;
   }
 
   async managePhoto(id, action, fields = {}) {

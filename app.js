@@ -195,22 +195,39 @@ function renderGallery() {
   motion?.refresh();
 }
 
+// 관리자 페이지에서 고른 표지 사진을 보여 줍니다. 정해 둔 사진이 없으면 기본 표지를 씁니다.
+let coverSettled = false;
+function revealCover() {
+  if (coverSettled) return;
+  coverSettled = true;
+  $('.cover').classList.remove('is-cover-pending');
+}
+function useCover(cover) {
+  if (!cover?.src) return revealCover();
+  const image = new Image();
+  image.onload = () => {
+    $('#cover-image').src = cover.src;
+    $('#cover-image').alt = cover.alt;
+    revealCover();
+  };
+  image.onerror = revealCover;
+  image.src = cover.src;
+}
+setTimeout(revealCover, 3500);
+
 async function loadCloudGallery() {
-  if (!photoApi.configured) return;
+  if (!photoApi.configured) return revealCover();
   $('#gallery-retry').hidden = true;
   $('#gallery-status').hidden = false;
   $('#gallery-status').textContent = '사진을 불러오고 있어요.';
   try {
     const photos = await photoApi.publicPhotos();
-    galleryPhotos = [...config.gallery, ...photos];
+    galleryPhotos = [...config.gallery, ...photos.filter(photo => !photo.is_cover)];
     renderGallery();
-    const cover = photos.find(photo => photo.is_cover);
-    if (cover) {
-      $('#cover-image').src = cover.src;
-      $('#cover-image').alt = cover.alt;
-    }
+    useCover(photos.find(photo => photo.is_cover));
     $('#gallery-status').hidden = true;
   } catch {
+    revealCover();
     $('#gallery-status').textContent = '사진을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.';
     $('#gallery-retry').hidden = false;
   }

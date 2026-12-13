@@ -97,6 +97,8 @@ async function mockService(page, { failFirstUpload = false, deniedAdmin = false,
       const archived = url.searchParams.get('deleted_at') === 'not.is.null';
       let rows = state.photos.filter(row => row.completed && row.kind === requestedKind && Boolean(row.deleted_at) === archived);
       if (!isAdmin) rows = rows.filter(row => row.kind === 'gallery' && row.published);
+      const coverFilter = url.searchParams.get('is_cover');
+      if (coverFilter) rows = rows.filter(row => row.is_cover === (coverFilter === 'eq.true'));
       const offset = Number(url.searchParams.get('offset') || 0);
       return respond(rows.slice(offset, offset + Number(url.searchParams.get('limit') || 100)));
     }
@@ -186,7 +188,7 @@ test('일부 전송 실패 후에는 실패한 사진만 같은 번호로 다시
   expect(state.errors).toEqual([]);
 });
 
-test('관리자는 사진을 추가·분류·공개하고 표지로 설정할 수 있다', async ({ page }) => {
+test('관리자는 사진을 추가·분류·공개하고 표지 사진을 따로 정할 수 있다', async ({ page }) => {
   const state = await mockService(page);
   await login(page);
   await expect(page.locator('#admin-dashboard')).toBeVisible();
@@ -200,8 +202,13 @@ test('관리자는 사진을 추가·분류·공개하고 표지로 설정할 �
   expect(state.photos[0].category).toBe('함께한 일상');
   await page.getByRole('button', { name: '청첩장에 공개', exact: true }).click();
   await expect(page.locator('#admin-photo-grid')).toContainText('청첩장 공개 중');
-  await page.getByRole('button', { name: '표지로 사용' }).click();
-  await expect(page.locator('#admin-photo-grid')).toContainText('표지 사진');
+  await expect(page.locator('#admin-cover-state')).toContainText('기본 표지');
+  await page.locator('#admin-cover-file').setInputFiles(fixture('cover.jpg'));
+  await expect(page.locator('#admin-cover-status')).toContainText('새 표지 사진으로 바꿨습니다');
+  await expect(page.locator('#admin-cover-state')).toContainText('올린 사진');
+  await expect(page.locator('#admin-cover-image')).toHaveAttribute('src', /photos.example/);
+  await expect(page.locator('#admin-photo-grid article')).toHaveCount(1);
+  expect(state.photos.filter(photo => photo.is_cover)).toHaveLength(1);
   await page.screenshot({ path: '.preview/photo-admin-mobile.png', fullPage: true });
   expect(await page.evaluate(() => Object.keys(localStorage).some(key => key.endsWith(':admin')))).toBe(false);
   await page.goto('./#gallery');

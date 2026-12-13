@@ -392,3 +392,7 @@ body:not(.admin-page) {
 /* 크게 보기 창: 확대 없이 화면에 맞춰 보여 줍니다 */
 .image-dialog,.image-dialog *{touch-action:pan-x pan-y}
 .image-dialog.is-map #dialog-image{cursor:default}
+
+/* 표지 사진: 관리자 페이지에서 고른 사진을 확인하는 동안 잠시 비워 둡니다. 스크립트가 멈춰도 4초 뒤에는 보입니다. */
+.cover.is-cover-pending .cover-image { opacity: 0; animation: cover-failsafe 0s 4s forwards; }
+@keyframes cover-failsafe { to { opacity: 1; } }
