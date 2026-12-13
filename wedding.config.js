@@ -1,0 +1,39 @@
+// 사진과 추가 정보는 이 파일에서 바꿀 수 있습니다. 경로는 ./assets/… 형식을 사용하세요.
+window.WEDDING = Object.freeze({
+  groom: { name: '손민수', father: '손경철', mother: '송미금', relation: '장남' },
+  bride: { name: '전지성', father: '전유삼', mother: '문은정', relation: '장녀' },
+  date: '2027-05-01T11:00:00+09:00',
+  venue: {
+    name: '노블발렌티 대치',
+    address: '서울 강남구 영동대로 325',
+    detail: 'S TOWER B1층',
+    phone: '02-539-0400',
+    officialUrl: 'https://noblevalentidaechi.co.kr/Location',
+    mapImage: './assets/venue-map.jpg'
+  },
+  cover: {
+    src: './assets/cover.jpg',
+    alt: '햇빛을 머금은 초록 잎사귀',
+    // 두 분의 세로 사진을 넣은 뒤 피사체에 맞춰 조절하세요. 예: '50% 35%'
+    position: '50% 50%'
+  },
+  invitation: [
+    '서로의 곁에서 가장 나다운 모습으로,',
+    '평범한 하루도 특별하게 만들어 주는 사람을 만났습니다.',
+    '',
+    '싱그러운 봄, 저희 두 사람이',
+    '같은 곳을 바라보며 함께 걸어가려 합니다.',
+    '',
+    '소중한 분들을 모시고 그 시작을 나누고 싶습니다.',
+    '따뜻한 축복으로 자리를 빛내 주시면 감사하겠습니다.'
+  ],
+  // 실제 사진을 추가하면 갤러리가 자동으로 나타납니다.
+  // { src: './assets/photo-01.jpg', alt: '함께 웃는 민수와 지성' }
+  gallery: [],
+  // 연락처를 입력한 사람만 연락하기 창에 표시됩니다.
+  // { label: '신랑 손민수', phone: '010-0000-0000' }
+  contacts: [],
+  // 계좌를 입력하면 '마음 전하실 곳'이 표시됩니다.
+  // { side: '신랑측', holder: '손민수', bank: '은행명', number: '계좌번호' }
+  accounts: []
+});
