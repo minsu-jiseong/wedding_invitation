@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 관리자 페이지에서 표지를 바꾸면 30분 안에 링크 미리보기 사진도 바뀌도록 확인합니다.
+    - cron: '*/30 * * * *'
 
 permissions:
   contents: read
@@ -25,16 +28,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Check whether the cover photo changed
+        id: cover
+        if: github.event_name == 'schedule'
+        run: node scripts/share-image.mjs --check
       - name: Install development test tools
+        if: github.event_name != 'schedule' || steps.cover.outputs.changed == 'true'
         run: npm ci
       - name: Check dates and photo access policies
+        if: github.event_name != 'schedule' || steps.cover.outputs.changed == 'true'
         run: npm run check
       - name: Build static site
+        if: github.event_name != 'schedule' || steps.cover.outputs.changed == 'true'
         run: npm run build
+      - name: Use the admin cover for link previews
+        if: github.event_name != 'schedule' || steps.cover.outputs.changed == 'true'
+        run: node scripts/share-image.mjs
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'schedule' || steps.cover.outputs.changed == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'schedule' || steps.cover.outputs.changed == 'true'
         with:
           path: dist
       - name: Deploy
         id: deployment
+        if: github.event_name != 'schedule' || steps.cover.outputs.changed == 'true'
         uses: actions/deploy-pages@v4
