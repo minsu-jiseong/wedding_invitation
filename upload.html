@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+  <meta name="theme-color" content="#fffdf9">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="민수와 지성의 결혼식 날, 하객분들이 담은 사진을 전하는 곳입니다.">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./photos.css">
+  <link rel="stylesheet" href="./invitation.css">
+  <title>게스트스냅 · 민수와 지성</title>
+  <script src="./photo.config.js" defer></script>
+  <script src="./upload.js" type="module"></script>
+</head>
+<body class="upload-body">
+  <main class="upload-page">
+    <a class="upload-back" href="./">← 청첩장으로 돌아가기</a>
+    <header class="upload-head">
+      <p class="upload-kicker">GUEST SNAP</p>
+      <h1>게스트스냅</h1>
+      <p class="upload-sub">신랑·신부의 행복한 순간을 담아 주세요</p>
+    </header>
+    <figure class="upload-photo" id="upload-photo" hidden><img id="upload-photo-image" alt="민수와 지성의 사진"></figure>
+
+    <section class="upload-intro" aria-label="이런 순간들을 담아 주세요">
+      <p class="snap-title"><span aria-hidden="true">📸</span> 저희의 스냅 작가님이 되어 주세요! <span aria-hidden="true">📸</span></p>
+      <p class="snap-list-title">[이런 순간들을 담아 주세요!]</p>
+      <ol class="snap-list"><li>1. 행복한 신랑&amp;신부 사진</li><li>2. 신랑&amp;신부 행진</li><li>3. 가족&amp;친구들과 함께한 순간</li><li>4. 여러분들의 사진</li></ol>
+      <p class="snap-call">많은 참여 부탁드려요! <span aria-hidden="true">💖</span></p>
+    </section>
+
+    <section class="upload-rules" aria-labelledby="upload-rules-title">
+      <h2 id="upload-rules-title">업로드 주의사항</h2>
+      <ul>
+        <li>한 번에 최대 10장까지 올리실 수 있어요.</li>
+        <li>여러 번 나누어 올리셔도 괜찮아요.</li>
+        <li>사진만 올릴 수 있어요. JPG, PNG, WebP · 장당 100MB 이하(큰 사진은 자동으로 줄여서 올려요)</li>
+        <li>올리는 중에 화면이 꺼지면 멈출 수 있으니, 화면을 켠 채로 기다려 주세요.</li>
+      </ul>
+    </section>
+
+    <form class="upload-form" id="guest-photo-form">
+      <p class="guest-photo-notice" id="guest-photo-notice">보내 주신 사진은 신랑·신부만 확인할 수 있어요.</p>
+      <fieldset class="photo-form-fields upload-fields">
+        <legend class="visually-hidden">사진을 전하는 분</legend>
+        <label for="guest-name">성함 <span>선택</span></label>
+        <input id="guest-name" name="guestName" type="text" maxlength="40" placeholder="성함을 입력해 주세요" autocomplete="name">
+        <p class="upload-label">사진</p>
+        <button class="upload-drop" id="guest-photo-browse" type="button"><span class="upload-plus" aria-hidden="true">+</span><span>터치하여 추가</span></button>
+        <button class="text-button upload-camera" id="guest-photo-take" type="button">카메라로 바로 찍기</button>
+        <input class="visually-hidden" id="guest-photo-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="카메라로 사진 촬영">
+        <input class="visually-hidden" id="guest-photo-files" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="앨범에서 사진 선택">
+        <ul class="photo-selection" id="guest-photo-selection" aria-label="선택한 사진"></ul>
+        <p class="photo-error" id="guest-photo-errors" role="alert"></p>
+        <label for="guest-message">함께 전할 한마디 <span>선택</span></label>
+        <textarea id="guest-message" name="guestMessage" maxlength="300" rows="2" placeholder="오늘의 행복을 오래오래 간직하길!" aria-describedby="guest-photo-privacy"></textarea>
+        <label class="photo-consent" for="guest-consent"><input id="guest-consent" name="guestConsent" type="checkbox" required><span>사진과 작성한 내용을 신랑·신부에게 전달하는 데 동의합니다.</span></label>
+        <p class="photo-privacy" id="guest-photo-privacy">사진·이름·메시지는 예식의 추억 보관을 위해 사용됩니다.<br>삭제를 원하시면 신랑·신부에게 알려 주세요.</p>
+      </fieldset>
+      <progress class="photo-progress" id="guest-photo-progress" aria-label="사진 올리기 진행률" hidden></progress>
+      <button class="upload-submit photo-submit" type="submit" disabled>업로드</button>
+      <div class="photo-result" id="guest-photo-result" role="status" aria-live="polite" hidden></div>
+    </form>
+    <footer class="upload-footer">WITH LOVE, MINSU &amp; JISEONG</footer>
+  </main>
+</body>
+</html>

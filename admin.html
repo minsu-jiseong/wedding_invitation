@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>민수와 지성 · 청첩장 관리</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./photos.css">
+  <link rel="stylesheet" href="./invitation.css">
+  <script src="./photo.config.js" defer></script>
+  <script src="./wedding.config.js" defer></script>
+  <script src="./photo-admin.js" type="module"></script>
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-header"><a href="./" class="admin-brand" aria-label="청첩장으로 돌아가기">m<span>&</span>j</a><div><p class="section-kicker">OUR PHOTO COLLECTION</p><h1>추억을 담는 공간</h1></div><a class="admin-back" href="./" target="_blank" rel="noopener">청첩장 보기 ↗</a></header>
+
+    <section class="admin-setup" id="admin-setup" hidden>
+      <span class="admin-step">BEFORE WE BEGIN</span><h2>사진을 담을 공간을 연결해 주세요</h2>
+      <p>한 번만 설정하면 하객 사진 받기와 두 분의 갤러리 관리를 시작할 수 있습니다.</p>
+      <ol><li>Supabase 프로젝트를 만들고 <code>supabase/setup.sql</code>을 SQL Editor에서 실행합니다.</li><li>Anonymous Sign-Ins를 켜고, 관리자 이메일 계정을 만든 뒤 <code>supabase/add-admin.sql</code>에 등록합니다.</li><li><code>photo.config.js</code>에 프로젝트 URL과 공개용 publishable 키를 입력합니다.</li></ol>
+      <p class="admin-note">자세한 순서는 프로젝트의 <code>docs/photo-setup.md</code>에 정리되어 있습니다. 비밀번호와 비공개 키는 설정 파일에 넣지 않습니다.</p>
+      <button class="button button-outline" type="button" id="setup-reload">설정 후 다시 확인</button>
+    </section>
+
+    <section class="admin-login" id="admin-login">
+      <p class="section-kicker">JUST FOR THE TWO OF YOU</p><h2>관리자 로그인</h2><p>등록된 계정으로 사진을 관리하세요.</p>
+      <form id="admin-login-form"><label for="admin-email">이메일</label><input id="admin-email" name="email" type="email" autocomplete="username" required placeholder="등록한 이메일 주소"><label for="admin-password">비밀번호</label><input id="admin-password" name="password" type="password" autocomplete="current-password" required placeholder="비밀번호"><button type="submit" class="button button-primary">로그인</button><p class="photo-error" id="login-error" role="alert"></p></form>
+    </section>
+
+    <section id="admin-dashboard" hidden>
+      <div class="admin-account"><span id="admin-user"></span><button id="admin-logout" class="text-button" type="button">로그아웃</button></div>
+      <nav class="admin-tabs" aria-label="청첩장 관리 종류"><button id="tab-gallery" type="button" aria-pressed="true">청첩장 갤러리</button><button id="tab-guest" type="button" aria-pressed="false">하객이 전한 사진</button><button id="tab-rsvp" type="button" aria-pressed="false">참석 응답</button><button id="tab-guestbook" type="button" aria-pressed="false">방명록</button><button id="tab-accounts" type="button" aria-pressed="false">계좌</button></nav>
+      <section class="admin-upload admin-cover" id="admin-cover" aria-labelledby="admin-cover-title">
+        <div class="admin-section-heading"><div><p class="section-kicker">THE FIRST PAGE</p><h2 id="admin-cover-title">청첩장 표지 사진</h2></div><button class="text-button" type="button" id="admin-cover-refresh">새로고침 ↻</button></div>
+        <p class="admin-description">청첩장을 열면 가장 먼저 보이는 전체 화면 사진입니다.<br>새 사진을 고르면 바로 표지로 바뀌고, 갤러리에는 따로 나오지 않습니다.</p>
+        <div class="admin-cover-body">
+          <figure class="admin-cover-preview"><img id="admin-cover-image" alt="지금 쓰고 있는 표지 사진" hidden><figcaption id="admin-cover-state">표지 사진을 확인하고 있어요.</figcaption></figure>
+          <div class="admin-cover-actions">
+            <input class="visually-hidden" id="admin-cover-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="표지로 쓸 사진 선택">
+            <button class="button button-primary" id="admin-cover-browse" type="button">새 표지 사진 고르기</button>
+            <button class="button button-outline" id="admin-cover-reset" type="button" hidden>표지 사진 빼기</button>
+            <p class="admin-note">세로 사진이 잘 어울립니다. JPG, PNG, WebP · 100MB 이하(자동으로 줄여서 올려요)</p>
+            <p class="photo-inline-status" id="admin-cover-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section class="admin-upload" id="admin-upload" aria-labelledby="admin-upload-title">
+        <div class="admin-section-heading"><div><p class="section-kicker">ADD YOUR MOMENTS</p><h2 id="admin-upload-title">두 분의 사진 추가하기</h2></div><span class="admin-small-label">한 번에 최대 100장</span></div>
+        <p class="admin-description">사진을 추가한 뒤 공개할 사진을 골라 주세요.<br>웨딩 사진, 함께한 일상, 소중한 순간으로 나눌 수 있습니다.</p>
+        <form id="admin-upload-form">
+          <input class="visually-hidden" id="admin-photo-files" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="갤러리에 추가할 사진 선택">
+          <button id="admin-photo-browse" class="admin-drop-area" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8m-4-4h8"/></svg><strong>사진 선택하기</strong><span>JPG, PNG, WebP · 장당 100MB 이하(자동으로 줄여서 올려요)</span></button>
+          <ul class="photo-selection" id="admin-photo-selection" aria-label="추가할 사진"></ul><p class="photo-error" id="admin-photo-errors" role="alert"></p>
+          <fieldset class="photo-form-fields admin-upload-fields"><legend class="visually-hidden">사진 분류와 설명</legend><div><label for="admin-category">사진 분류</label><select id="admin-category" name="category"><option>웨딩 사진</option><option>함께한 일상</option><option>소중한 순간</option></select></div><div><label for="admin-caption">사진 설명 <span>선택</span></label><input id="admin-caption" name="caption" type="text" maxlength="100" placeholder="우리의 첫 번째 봄"></div></fieldset>
+          <button class="button button-primary" id="admin-upload-submit" type="submit" disabled>사진 추가하기</button>
+          <p class="photo-result" id="admin-upload-result" role="status" hidden></p>
+        </form>
+      </section>
+
+      <section class="admin-collection" id="admin-photo-collection" aria-labelledby="admin-collection-title">
+        <div class="admin-section-heading"><div><p class="section-kicker" id="collection-kicker">OUR GALLERY</p><h2 id="admin-collection-title">청첩장에 담을 사진</h2></div><button class="text-button" type="button" id="admin-refresh">새로고침 ↻</button></div>
+        <p class="admin-description" id="collection-description">공개한 사진은 청첩장 갤러리에 바로 반영됩니다.</p>
+        <div class="admin-view-switch" role="group" aria-label="볼 사진 고르기"><button class="admin-view-tab" id="view-current" type="button" aria-pressed="true">사진 목록</button><button class="admin-view-tab" id="view-archived" type="button" aria-pressed="false">보관함 <span id="archived-count"></span></button></div><input class="visually-hidden" type="checkbox" id="show-archived" tabindex="-1" aria-hidden="true">
+        <div class="admin-thumbnail-tool"><button class="button button-outline" id="admin-thumbnails" type="button">작은 사진 만들기</button><p>갤러리 칸과 이 목록은 작은 사진(장당 100KB 안팎)으로 보여 줘서 데이터를 아껴요. 예전에 올린 사진은 작은 사진이 없으니, 한 번 눌러 만들어 주세요.</p><p class="photo-inline-status" id="admin-thumbnails-status" role="status"></p></div>
+        <div class="admin-zip-tool" id="admin-zip-tool" hidden><div><strong>하객 사진 한꺼번에 받기</strong><p>올린 순서대로 번호를 붙여 ZIP 파일로 받아요. 올린 사람과 메시지는 함께 담기는 messages.csv에 정리돼요. 200MB가 넘으면 ZIP을 여러 개로 나눠 받아요.</p><p>받은 만큼 Supabase 무료 데이터(한 달 5GB)를 써요. 사진을 골라서 받으려면 아래에서 고른 뒤 ‘선택한 사진 ZIP으로 받기’를 눌러 주세요.</p></div><button class="button button-outline" id="admin-zip-all" type="button">전체 받기</button></div>
+        <div class="admin-select-tools"><p>사진을 눌러 고르세요. 여러 장을 한꺼번에 고를 수 있어요.</p><button class="text-button" id="admin-select-all" type="button" hidden>전체 선택</button></div>
+        <p class="photo-inline-status" id="admin-status" role="status"></p>
+        <div class="admin-photo-grid admin-thumb-grid" id="admin-photo-grid"></div>
+        <div class="admin-empty" id="admin-empty" hidden><span aria-hidden="true">✳</span><p>아직 담긴 사진이 없습니다.</p></div>
+        <button class="button button-outline admin-more" id="admin-more" type="button" hidden>사진 더 보기</button>
+        <div class="admin-zip-progress" id="admin-zip-progress" role="status" aria-live="polite" hidden></div>
+        <div class="admin-selection-bar" id="admin-selection-bar" role="region" aria-label="고른 사진 처리" hidden></div>
+      </section>
+      <section class="admin-collection" id="admin-rsvp" aria-labelledby="admin-rsvp-title" hidden>
+        <div class="admin-section-heading"><div><p class="section-kicker">OUR GUESTS</p><h2 id="admin-rsvp-title">참석 의사 응답</h2></div><button class="text-button" id="rsvp-admin-refresh" type="button">새로고침 ↻</button></div>
+        <p class="admin-description">참석 인원은 응답자 본인과 동행 인원을 모두 포함합니다.</p>
+        <div class="rsvp-summary"><div><strong id="rsvp-stat-responses">0</strong><span>전체 응답</span></div><div><strong id="rsvp-stat-attending">0</strong><span>참석 응답</span></div><div><strong id="rsvp-stat-guests">0</strong><span>참석 인원</span></div><div><strong id="rsvp-stat-declined">0</strong><span>불참 응답</span></div></div>
+        <p class="admin-description" id="rsvp-side-counts"></p>
+        <div class="rsvp-admin-filters"><select id="rsvp-filter-attendance" aria-label="참석 여부 필터"><option value="all">참석 여부 전체</option><option value="yes">참석</option><option value="no">불참</option></select><select id="rsvp-filter-side" aria-label="신랑 측 신부 측 필터"><option value="">양측 전체</option><option value="groom">신랑 측</option><option value="bride">신부 측</option></select><input id="rsvp-filter-name" type="search" maxlength="100" placeholder="성함 검색" aria-label="참석 응답 성함 검색"></div>
+        <p class="photo-inline-status" id="rsvp-admin-status" role="status"></p><div class="rsvp-response-list" id="rsvp-admin-list"></div><p class="rsvp-admin-empty" id="rsvp-admin-empty" hidden>아직 등록된 응답이 없습니다.</p><button class="button button-outline admin-more" id="rsvp-admin-more" type="button" hidden>응답 더 보기</button>
+      </section>
+      <section class="admin-collection" id="admin-guestbook" aria-labelledby="admin-guestbook-title" hidden><div class="admin-section-heading"><div><p class="section-kicker">WORDS OF LOVE</p><h2 id="admin-guestbook-title">축하 방명록 관리</h2></div><button class="text-button" id="guestbook-admin-refresh" type="button">새로고침 ↻</button></div><p class="admin-description">공개된 글을 비공개로 보관하거나 삭제할 수 있습니다.</p><p class="photo-inline-status" id="guestbook-admin-status" role="status"></p><div class="rsvp-response-list" id="guestbook-admin-list"></div><button class="button button-outline admin-more" id="guestbook-admin-more" type="button" hidden>축하 글 더 보기</button></section>
+      <section class="admin-collection" id="admin-accounts" aria-labelledby="admin-accounts-title" hidden><div class="admin-section-heading"><div><p class="section-kicker">WITH YOUR HEART</p><h2 id="admin-accounts-title">마음 전하실 곳</h2></div><button class="text-button" id="accounts-admin-refresh" type="button">새로고침 ↻</button></div><p class="admin-description">은행과 계좌번호를 채우고 '청첩장에 보이기'를 켠 줄만 청첩장에 나옵니다.<br>저장하면 청첩장에 바로 반영됩니다.</p><div class="admin-account-list" id="accounts-admin-list"></div><button class="button admin-account-save" id="accounts-admin-save" type="button">저장하기</button><p class="photo-inline-status" id="accounts-admin-status" role="status"></p></section>
+    </section>
+    <footer class="admin-footer">A PLACE FOR OUR FOREVER MEMORIES</footer>
+  </main>
+  <dialog class="image-dialog" id="admin-image-dialog" aria-label="사진 크게 보기"><button class="dialog-close" id="admin-image-close" aria-label="사진 닫기" type="button">×</button><figure><img id="admin-full-image" alt=""><figcaption id="admin-image-caption"></figcaption></figure></dialog>
+</body>
+</html>

@@ -1,0 +1,718 @@
+/* Quiet paper, warm neutrals, and native scroll transitions. */
+body:not(.admin-page) {
+  --paper: #fff;
+  --ink: #37322e;
+  --muted: #8c8279;
+  --accent: #a18e7e;
+  --deep: #6d5a4b;
+  --line: #eee8e2;
+  background: #e9e3de;
+}
+body:not(.admin-page) .desktop-note { display: none; }
+.invitation-card { max-width: 430px; margin: 40px auto; border-radius: 22px; box-shadow: 0 12px 65px #5c49310b; }
+.invitation-card h2 { font-family: var(--sans); font-size: 20px; font-weight: 500; letter-spacing: -.6px; }
+.invitation-card .section { padding: 90px 34px; }
+.invitation-card .section-kicker { font-size: 10px; letter-spacing: 2.8px; color: #a59587; margin-bottom: 18px; }
+.invitation-card .section-description { font-size: 12px; line-height: 2.1; color: #91877e; margin-top: 18px; word-break: keep-all; }
+.cover { height: 740px; min-height: 660px; background: #685e55; }
+.cover-image { transform: translate3d(0,var(--cover-shift,0px),0) scale(1.08); animation: photo-arrival 1.5s ease both; }
+.cover-shade { background: linear-gradient(180deg,#26211d24,#26211d05 35%,#302a2525 62%,#26201cb0); }
+.cover-top { width: calc(100% - 52px); margin-top: 34px; }
+.cover-top .eyebrow { font-family: var(--sans); font-size: 10px; letter-spacing: 1.1px; }
+.cover-top .cover-year { font-family: var(--sans); font-size: 10px; letter-spacing: .5px; }
+.cover-title { top: auto; bottom: 188px; opacity: var(--cover-text-opacity,1); transform: translateY(var(--cover-text-shift,0px)); animation: caption-arrival 1.4s ease both; }
+.cover-script { font-size: 24px; letter-spacing: -.4px; line-height: 1.5; font-style: italic; }
+.cover-script em { font-size: inherit; font-weight: 400; }
+.cover-title-line { margin: 24px auto; width: 18px; background: #ffffff70; }
+.cover h1 { font-size: 23px; letter-spacing: 2px; gap: 20px; }
+.cover-caption { font-size: 10px; margin-top: 19px; letter-spacing: .2px; }
+.cover-bottom { bottom: 75px; animation: caption-arrival 1.6s ease both; }
+.cover-date { display: none; }
+.cover-bottom > p:not(.cover-date) { font-family: var(--sans); font-size: 11px; line-height: 2; }
+.scroll-cue { bottom: 17px; }
+.section-nav { padding: 16px 12px; gap: 16px; background: #ffffffed; border-bottom: 1px solid #eee9e4; }
+.section-nav::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #ae9a88; transform: scaleX(var(--reading-progress,0)); transform-origin: left; }
+.section-nav a { position: relative; font-size: 10px; letter-spacing: 0; color: #91877c; transition: color .25s; }
+.section-nav a[aria-current] { color: #665344; }
+.section-nav a::after { content: ''; height: 1px; background: #a18e7e; position: absolute; left: 15%; right: 15%; bottom: -8px; transform: scaleX(0); transition: transform .3s; }
+.section-nav a[aria-current]::after { transform: scaleX(1); }
+.section-nav > span { color: #d2c8bd; }
+.invitation-card .letter-section { padding-top: 105px; padding-bottom: 90px; }
+.flower-mark { width: 38px; height: 59px; margin: 36px auto 29px; color: #b4a394; }
+.invitation-copy { font-family: var(--sans); font-size: 12px; line-height: 2.35; letter-spacing: -.3px; color: #746a61; }
+.invitation-copy p + p { margin-top: 26px; }
+.family-list { border-top: 0; margin: 43px 0 0; padding-top: 15px; gap: 15px; font-family: var(--sans); }
+.family-list p { gap: 8px; }
+.family-list p > span:first-child { font-size: 12px; letter-spacing: 0; color: #786d63; }
+.family-list b { margin: 0 3px; color: #c0b2a5; }
+.family-list .relation { font-size: 10px; color: #aa9d91; }
+.family-list strong { font-size: 16px; letter-spacing: .5px; font-weight: 500; padding-left: 1px; }
+.invitation-card .button { font-size: 12px; border-radius: 8px; min-height: 48px; transition: background .25s,border-color .25s,translate .25s; }
+.invitation-card .button:active { translate: 0 1px; }
+.invitation-card .button-outline { background: #faf8f5; border: 1px solid #e9e1d8; color: #887461; }
+.invitation-card .button-outline:hover { background: #f2ece5; border-color: #d2c3b4; }
+.invitation-card .button-primary,.invitation-card .button-camera { background: #a5917e; border-color: #a5917e; color: #fff; }
+.invitation-card .button-primary:hover,.invitation-card .button-camera:hover { background: #917c68; }
+.invitation-card .button:disabled { background: #eee9e2; border-color: #eee9e2; color: #b8aa9d; }
+.calendar-section { background: white; }
+.wedding-date { font-size: 12px; color: #8a7f75; margin-top: 20px; }
+.calendar-heading { border: 0; margin: 32px 0 10px; padding-top: 0; color: #ad9b8a; }
+.calendar-heading span:first-child { font-size: 32px; }
+.calendar-heading span:last-child { font-size: 15px; }
+.calendar { border-top: 1px solid #eee9e4; padding-top: 15px; margin-top: 16px; }
+.calendar th { font-size: 10px; height: 43px; color: #a89c90; }
+.calendar td { font-family: var(--sans); font-size: 12px; font-weight: 400; height: 40px; color: #71665c; }
+.calendar .sunday { color: #c3a19a; }
+.wedding-day { width: 30px; height: 30px; background: #aa9785; box-shadow: none; }
+.wedding-day::after { color: #aa9785; }
+.countdown { border-color: #eee9e4; margin-inline: 0; gap: 13px; padding-top: 30px; }
+.countdown > div > span { color: #9d8978; font-size: 31px; }
+.countdown small { color: #b0a397; font-size: 7px; }
+.countdown > b { color: #d6cabe; }
+.countdown-caption { font-size: 11px; color: #968a7e; }
+.gallery-section { background: #faf9f7; }
+.gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-top: 30px; }
+.gallery-grid button { border-radius: 3px; background: #eee8e1; }
+.gallery-grid button:nth-child(5n + 1) { grid-column: 1 / -1; aspect-ratio: 4/5; }
+.gallery-grid img { transition: transform .9s cubic-bezier(.22,1,.36,1); }
+.gallery-grid button:hover img { transform: scale(1.035); }
+.gallery-filters { gap: 8px; }
+.gallery-filters button { border-color: transparent; background: #f1ece6; color: #a08e7e; border-radius: 6px; font-size: 10px; min-height: 34px; }
+.gallery-filters button[aria-pressed=true] { background: #a5917e; border-color: #a5917e; }
+.gallery-empty { border: 0; padding: 38px 5px 10px; margin-top: 15px; color: #c0b2a5; }
+.gallery-empty p { font-family: var(--sans); color: #a99b8e; font-size: 11px; }
+.gallery-empty > span { color: #b7a99b; font-size: 7px; }
+.location-section { background: #fff; }
+.venue-heading { margin-top: 34px; }
+.venue-heading h3 { font-family: var(--sans); font-size: 17px; letter-spacing: -.3px; }
+.venue-heading p { font-size: 12px; color: #95877a; }
+.venue-phone { font-family: var(--sans); font-size: 11px; color: #b0a192; margin-top: 13px; }
+.map-preview { border-radius: 10px; border: 1px solid #eee8e1; margin-top: 30px; }
+.map-preview > img { height: 320px; padding: 0; filter: saturate(.2); object-position: center 30%; }
+.map-preview > span { background: #fffdf9ed; border-color: #eee8e1; height: 37px; color: #8d7966; }
+.map-links { border-color: #eee5db; border-radius: 7px; background: #faf8f5; margin-top: 12px; }
+.map-links > a { min-height: 48px; font-size: 11px; color: #887665; }
+.map-links > a + a { border-color: #eee5db; }
+.invitation-card .text-button { color: #a39281; font-size: 11px; }
+.transport-list,.transport-list details { border-color: #eee8e1; }
+.transport-list summary { min-height: 66px; font-size: 12px; color: #7c6a5b; }
+.transport-icon { color: #b6a391; }
+.transport-copy { color: #9a8b7d; font-size: 11px; line-height: 2.05; }
+.transport-copy strong { color: #8b7664; }
+.location-source { font-size: 9px; color: #b2a08f; }
+.venue-live-map { margin: 28px 0 0; height: 300px; border: 1px solid #eee7df; border-radius: 10px; overflow: hidden; background: #f4f1eb; }
+.venue-live-map iframe { width: 100%; height: 100%; border: 0; display: block; }
+.map-links { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.map-links > a { gap: 5px; font-size: 10px; }
+.map-links > a > svg { display: none; }
+.map-links .map-brand { width: 14px; height: 16px; font-size: 9px; }
+.map-links > a { font-size: 9px; }
+.tmap { background: #f2e6f1; color: #ae74a0; }
+.google { background: white; border: 1px solid #e3dfd8; color: #8d7e6e; }
+.map-secondary-actions { display: flex; justify-content: center; gap: 8px; margin: 7px 0 17px; }
+.map-secondary-actions .address-copy { margin: 0; }
+.official-map-button svg { height: 13px; width: 13px; }
+.guest-photo-section { background: #faf8f5; }
+.guest-photo-intro { font-family: var(--sans); color: #9d8c7c; font-size: 12px; }
+.guest-photo-illustration { color: #b7a48f; }
+.guest-photo-illustration span { color: #b4a18e; font-size: 19px; }
+.guest-photo-notice { color: #a39282; font-size: 11px; }
+.invitation-card .photo-pick-actions .button { font-size: 11px; padding-inline: 6px; }
+.invitation-card .photo-form-fields input[type=text],.invitation-card .photo-form-fields textarea { border-color: #e8dfd4; background: white; border-radius: 7px; color: #756351; font-size: 14px; }
+.invitation-card .photo-form-fields > label { color: #8c7864; }
+.invitation-card .photo-form-fields label > span:not(:only-child) { color: #b5a18d; }
+.invitation-card .photo-consent input { accent-color: #a5917e; }
+.invitation-card .photo-form-fields .photo-consent > span { color: #9a8773; }
+.photo-privacy { color: #aa9988; }
+.photo-file-hint { color: #b3a18e; }
+.photo-selection-item { border-color: #e9e0d6; border-radius: 7px; background: #fff; }
+.guest-photo-thanks { color: #b8a591; font-size: 19px; }
+.rsvp-section { background: #f6f2ed; }
+.rsvp-section > .button { margin-top: 27px; width: 100%; max-width: 280px; }
+.rsvp-section-note { margin-top: 15px; font-size: 10px; color: #af9b88; }
+.closing-section { background: #f1ece6; padding: 70px 24px 61px; }
+.closing-monogram { color: #b6a18a; margin-bottom: 29px; }
+.closing-section p { font-family: var(--sans); font-size: 12px; color: #9c8873; line-height: 2.2; }
+.closing-english { color: #b5a08a; font-size: 18px; }
+.footer { background: #fff; padding: 25px 24px 18px; }
+.share-buttons button { color: #a28b74; min-height: 45px; font-size: 11px; }
+.footer > p { color: #c0ad98; }
+.reveal,.reveal.pending { opacity: 1; transform: none; transition: none; }
+.motion-item { opacity: 1; transform: translate3d(0,0,0); filter: blur(0); transition: opacity .9s cubic-bezier(.22,1,.36,1),transform 1.05s cubic-bezier(.22,1,.36,1),filter .9s; transition-delay: var(--reveal-delay,0ms); }
+.motion-pending { opacity: 0; transform: translate3d(0,24px,0); filter: blur(1.5px); }
+.motion-instant { transition: none !important; }
+.rsvp-dialog { --accent: #a5917e; --line: #eee5dc; border: 0; border-radius: 20px; background: #fffdfa; color: #685747; width: 390px; max-width: calc(100vw - 32px); max-height: min(88svh,820px); padding: 35px 25px 25px; text-align: center; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d7c8b9 transparent; }
+.rsvp-dialog::backdrop { background: #44382d69; backdrop-filter: blur(4px); }
+.rsvp-dialog .dialog-close { color: #aa9480; right: 8px; top: 7px; font-size: 26px; }
+.rsvp-dialog .section-kicker { color: #b5a08a; font-size: 10px; letter-spacing: 2.5px; margin-bottom: 13px; }
+.rsvp-dialog h2 { font-family: var(--sans); font-size: 20px; font-weight: 500; color: #8b7661; }
+#rsvp-dialog-description { color: #aa9580; font-size: 12px; line-height: 2; margin: 14px 0 25px; }
+.rsvp-event { padding: 23px 16px; border-radius: 11px; background: #f3ede6; margin-bottom: 23px; }
+.rsvp-event p { color: #9c856e; font-size: 12px; line-height: 2; }
+.rsvp-event p:first-child { font-size: 14px; color: #7e6851; display: flex; align-items: center; justify-content: center; gap: 16px; }
+.rsvp-event-line { display: block; width: 50px; height: 1px; background: #ded0c0; margin: 17px auto; }
+.rsvp-dialog .button { width: 100%; border-radius: 8px; min-height: 47px; font-size: 12px; }
+.rsvp-dialog .button-primary { background: #aa937b; border-color: #aa937b; }
+.rsvp-dialog .text-button { color: #af9880; font-size: 11px; }
+.rsvp-fields,.rsvp-choice-group { border: 0; padding: 0; margin: 0; min-width: 0; text-align: left; }
+.rsvp-choice-group { margin-bottom: 19px; }
+.rsvp-choice-group legend,.rsvp-field-label { display: block; font-size: 12px; color: #91765a; margin: 0 0 9px; }
+.rsvp-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rsvp-choices label { position: relative; cursor: pointer; }
+.rsvp-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rsvp-choices span { display: grid; place-items: center; border: 1px solid #e5d8c9; border-radius: 7px; padding: 11px 3px; min-height: 46px; color: #b09a83; font-size: 11px; transition: background .2s,border-color .2s; }
+.rsvp-choices input:checked + span { background: #efe5da; border-color: #b69c80; color: #826546; }
+.rsvp-choices input:focus-visible + span { outline: 2px solid #ac8f70; outline-offset: 3px; }
+.rsvp-form input[type=text],.rsvp-form select,.rsvp-form textarea { display: block; width: 100%; padding: 11px 12px; min-height: 46px; border: 1px solid #e5d8c9; border-radius: 7px; background: #fffdfa; color: #82674b; font-family: var(--sans); font-size: 14px; margin-bottom: 19px; }
+.rsvp-field-label small { color: #bca58b; margin-left: 4px; font-size: 10px; }
+.rsvp-form input::placeholder,.rsvp-form textarea::placeholder { color: #c0ab94; }
+.rsvp-form textarea { resize: vertical; }
+.rsvp-form .photo-consent { text-align: left; font-size: 10px; color: #a88e72; line-height: 1.9; }
+.rsvp-form .photo-consent input { accent-color: #ab9175; }
+.rsvp-privacy { text-align: left; color: #b7a089; font-size: 9px; line-height: 1.9; margin: 11px 0 20px; }
+.rsvp-form .photo-error { margin-bottom: 12px; }
+.rsvp-success { padding: 8px 0 0; }
+.rsvp-success-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #eee5da; color: #ad9171; margin: 0 auto 20px; font-size: 22px; }
+.rsvp-success h3 { font-size: 16px; font-weight: 500; }
+.rsvp-success p { font-size: 12px; color: #ad9478; margin: 14px 0 25px; line-height: 2; }
+.rsvp-summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin: 23px 0; }
+.rsvp-summary > div { padding: 17px 7px; text-align: center; border: 1px solid #eae4dc; border-radius: 5px; background: #f9f7f4; }
+.rsvp-summary strong { display: block; font-family: var(--english); font-size: 30px; font-weight: 500; line-height: 1.2; color: #957d65; }
+.rsvp-summary span { font-size: 10px; color: #a79a8d; }
+.rsvp-admin-filters { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 9px; margin-bottom: 18px; }
+.rsvp-admin-filters select,.rsvp-admin-filters input { width: 100%; min-height: 41px; border: 1px solid #e7e0d6; border-radius: 4px; background: white; padding: 9px; font: 12px var(--sans); color: #907e6b; }
+.rsvp-response-list { display: grid; gap: 10px; }
+.rsvp-response { padding: 19px; border: 1px solid #e8e0d5; border-radius: 5px; background: #fffefa; }
+.rsvp-response-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.rsvp-response-header strong { font-weight: 500; }
+.rsvp-response-header span { font-size: 10px; color: #a48d76; background: #f2ede6; border-radius: 4px; padding: 3px 8px; }
+.rsvp-response p { font-size: 12px; color: #9d8b7a; line-height: 1.9; margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rsvp-response time { font-size: 10px; color: #b3a89d; display: block; margin-top: 13px; }
+.rsvp-admin-empty { font-size: 12px; color: #af9f8f; padding: 30px 0; text-align: center; }
+.admin-tabs { overflow-x: auto; scrollbar-width: none; }
+.admin-tabs button { flex: 1 0 auto; white-space: nowrap; padding-inline: 18px; font-size: 12px; }
+.notice-section { background: #faf8f5; }
+.notice-list { margin-top: 27px; text-align: left; }
+.notice-list details { border-bottom: 1px solid #e9e0d5; }
+.notice-list summary { cursor: pointer; display: flex; align-items: center; list-style: none; padding: 19px 0; font-size: 12px; color: #9e8770; }
+.notice-list summary::-webkit-details-marker { display: none; }
+.notice-list p { color: #ac9781; font-size: 12px; line-height: 2; padding: 0 0 22px; white-space: pre-wrap; }
+.guestbook-section { background: #fff; }
+.guestbook-list { display: grid; gap: 12px; margin-top: 30px; text-align: left; }
+.guestbook-entry { border: 1px solid #eee5da; border-radius: 10px; padding: 20px; background: #fffdfa; }
+.guestbook-entry-header { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.guestbook-entry strong { font-size: 12px; font-weight: 500; color: #9a8064; }
+.guestbook-entry time { font-size: 9px; color: #c0ab94; }
+.guestbook-entry > p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 2; color: #a28a70; margin-top: 11px; }
+.guestbook-entry small { display: block; font-size: 10px; color: #baa186; margin-top: 10px; }
+.guestbook-entry-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+.guestbook-entry-actions button { font-size: 10px; min-height: 32px; background: transparent; color: #b09678; padding: 4px 8px; }
+.guestbook-empty { font-size: 11px; color: #bda78e; padding: 25px 0 5px; }
+.guestbook-form { margin-top: 27px; }
+.guestbook-form fieldset { border: 0; padding: 0; margin: 0; text-align: left; }
+.guestbook-form > fieldset > label:not(.photo-consent) { display: block; font-size: 12px; color: #a68c6e; margin: 16px 0 7px; }
+.guestbook-form input[type=text],.guestbook-form textarea { width: 100%; padding: 12px; min-height: 46px; border: 1px solid #e7d9c9; border-radius: 7px; background: #fffdfa; color: #937654; font: 14px var(--sans); }
+.guestbook-form textarea { resize: vertical; }
+.guestbook-form input::placeholder,.guestbook-form textarea::placeholder { color: #c8b59f; }
+.guestbook-form .photo-consent { font-size: 10px; color: #b49b7f; line-height: 1.9; }
+.guestbook-form .photo-consent input { accent-color: #aa8e70; }
+.guestbook-form > .button { width: 100%; margin-top: 20px; }
+.music-toggle { position: fixed; top: 58px; right: max(18px,calc(50% - 197px)); z-index: 8; background: #4f453ad6; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 2px; }
+.music-toggle span { display: block; width: 1px; height: 8px; background: #fff; }
+.music-toggle span:nth-child(2) { height: 12px; }
+.music-toggle span:nth-child(3) { height: 6px; }
+.music-toggle[aria-pressed=true] span { animation: music-bars .8s ease-in-out infinite alternate; }
+.music-toggle span:nth-child(2n) { animation-delay: -.4s; }
+@keyframes music-bars { from { transform: scaleY(.4); } to { transform: scaleY(1); } }
+@keyframes photo-arrival { from { opacity: .4; } to { opacity: 1; } }
+@keyframes caption-arrival { from { opacity: 0; } to { opacity: var(--cover-text-opacity,1); } }
+@supports (interpolate-size: allow-keywords) {
+  .transport-list details { interpolate-size: allow-keywords; }
+  .transport-list details::details-content { block-size: 0; overflow: clip; transition: block-size .35s,content-visibility .35s; transition-behavior: allow-discrete; }
+  .transport-list details[open]::details-content { block-size: auto; }
+}
+@media (min-width:1100px) { .invitation-card { margin-inline: auto; } }
+@media (max-width:520px) {
+  body:not(.admin-page) { background: white; }
+  .invitation-card { margin: 0 auto; border-radius: 0; }
+  .cover { height: 100svh; min-height: 650px; max-height: 860px; }
+  .cover-title { top: auto; bottom: 180px; }
+  .invitation-card .section { padding-inline: 30px; }
+  .cover-script,.cover-script em { font-size: 24px; }
+  .section-nav { gap: 14px; }
+  .family-list p { gap: 7px; }
+  .family-list strong { font-size: 15px; }
+  .invitation-card .photo-form-fields input[type=text],.invitation-card .photo-form-fields textarea,.rsvp-form input[type=text],.rsvp-form select,.rsvp-form textarea { font-size: 16px; }
+  .guestbook-form input[type=text],.guestbook-form textarea { font-size: 16px; }
+  .music-toggle { top: 19px; }
+}
+@media (max-width:360px) {
+  .invitation-card .section { padding-inline: 23px; }
+  .family-list p > span:first-child { font-size: 11px; }
+  .family-list .relation { font-size: 9px; }
+  .family-list strong { font-size: 14px; }
+  .section-nav { gap: 10px; }
+  .cover-caption { font-size: 9px; }
+  .rsvp-summary { grid-template-columns: repeat(2,1fr); }
+  .rsvp-admin-filters { grid-template-columns: 1fr 1fr; }
+  .rsvp-admin-filters input { grid-column: 1/-1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .motion-item,.motion-pending { opacity: 1; transform: none; filter: none; transition: none; }
+  .cover-image { transform: none; animation: none; }
+  .cover-title { transform: none; opacity: 1; animation: none; }
+}
+@media print { .motion-item,.motion-pending { opacity: 1; transform: none; filter: none; } .rsvp-dialog { display: none !important; } }
+
+/* ── Refined finish: readable type scale, serif headings, champagne hairlines ── */
+body:not(.admin-page) {
+  --paper: #fffdf9;
+  --ink: #3f352d;
+  --muted: #8f8378;
+  --champagne: #b39b7f;
+  --hairline: #ece4da;
+  background: #ebe5df;
+  text-rendering: optimizeLegibility;
+  word-break: keep-all;
+}
+::selection { background: #ecdfd0; color: #4a3d31; }
+.invitation-card { background: var(--paper); box-shadow: 0 1px 0 #ffffff inset, 0 24px 80px #5c49311a; }
+
+/* Cover */
+.cover::after { content: ''; position: absolute; inset: 14px; border: 1px solid #ffffff38; border-radius: 16px; pointer-events: none; }
+.cover-top .eyebrow, .cover-top .cover-year { font-size: 11px; letter-spacing: 2px; }
+.cover-script, .cover-script em { font-family: var(--english); font-size: 29px; font-style: italic; letter-spacing: 0; }
+.cover h1 { font-family: var(--serif); font-size: 25px; font-weight: 500; letter-spacing: 4px; gap: 18px; }
+.cover .name-and { font-size: 22px; color: #ffffffc4; }
+.cover-caption { font-size: 12px; letter-spacing: .4px; }
+.cover-bottom > p:not(.cover-date) { font-size: 12.5px; letter-spacing: .6px; }
+
+/* Navigation */
+.section-nav { gap: 14px; padding: 15px 10px; background: #fffdf9eb; }
+.section-nav a { font-size: 11.5px; letter-spacing: .2px; }
+.section-nav::before { background: var(--champagne); }
+
+/* Section rhythm */
+.invitation-card .section-kicker { font-family: var(--english); font-size: 13px; font-weight: 500; letter-spacing: 4px; color: var(--champagne); margin-bottom: 14px; }
+.invitation-card h2 { font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: -.3px; color: #4a3f35; }
+.invitation-card .section > h2::after, .invitation-card .reveal > h2::after { content: ''; display: block; width: 22px; height: 1px; background: #dccdbb; margin: 20px auto 0; }
+.invitation-card .letter-section h2::after { display: none; }
+.invitation-card .section-description { font-size: 13px; color: #8f8378; }
+
+/* Invitation letter */
+.invitation-copy { font-family: var(--serif); font-size: 13.5px; line-height: 2.25; letter-spacing: -.2px; color: #5f544a; }
+.family-list { font-family: var(--serif); margin-top: 46px; padding-top: 26px; border-top: 1px solid var(--hairline); }
+.family-list p > span:first-child { font-size: 13px; color: #6f6359; }
+.family-list .relation { font-size: 11.5px; color: #a6988a; }
+.family-list strong { font-size: 17px; letter-spacing: 1px; color: #3f352d; }
+
+/* Vow & calendar */
+.wedding-date { font-size: 13px; }
+.calendar th { font-size: 11px; }
+.calendar td { font-size: 13.5px; }
+.countdown > div { width: 52px; }
+.countdown > div > span { font-size: 34px; color: #9a8470; }
+.countdown small { font-size: 9px; letter-spacing: 1.6px; }
+.countdown-caption { font-size: 12.5px; }
+.countdown-caption strong { color: #8d7259; }
+
+/* Buttons */
+.invitation-card .button { font-size: 13px; letter-spacing: .2px; border-radius: 10px; min-height: 50px; }
+.invitation-card .button-primary, .invitation-card .button-camera { background: #a88f74; border-color: #a88f74; box-shadow: 0 6px 18px #8a6d4f1f; }
+.invitation-card .button-primary:hover, .invitation-card .button-camera:hover { background: #957b60; }
+.invitation-card .text-button { font-size: 12px; }
+
+/* Location & Kakao map */
+.venue-heading h3 { font-family: var(--serif); font-size: 18px; font-weight: 500; letter-spacing: 0; color: #4a3f35; }
+.venue-heading p { font-size: 13px; }
+.venue-phone { font-size: 12.5px; letter-spacing: .3px; color: #a3917f; }
+.venue-map-card { margin: 30px 0 0; }
+.venue-live-map { position: relative; height: auto; min-height: 260px; margin: 0; border: 1px solid var(--hairline); border-radius: 16px; overflow: hidden; background: #f6f1ea; box-shadow: 0 10px 30px #6b55400f; }
+.venue-live-map .root_daum_roughmap { width: 100% !important; border: 0 !important; }
+.venue-live-map .root_daum_roughmap .wrap_map { height: 300px !important; }
+.venue-live-map .root_daum_roughmap .cont .section { border-color: var(--hairline); }
+.venue-map-fallback { display: none; position: relative; width: 100%; padding: 0; background: #fff; }
+.venue-map-fallback img { width: 100%; height: 300px; object-fit: cover; object-position: center 30%; filter: saturate(.35); }
+.venue-map-fallback span { position: absolute; left: 0; right: 0; bottom: 0; padding: 11px; font-size: 12px; color: #8d7966; background: #fffdf9ee; border-top: 1px solid var(--hairline); }
+.venue-live-map.is-fallback .root_daum_roughmap { display: none; }
+.venue-live-map.is-fallback .venue-map-fallback { display: block; }
+.venue-map-card figcaption { font-size: 11.5px; color: #b2a291; margin-top: 11px; }
+.venue-live-map.is-fallback + figcaption { display: none; }
+.map-links { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; border: 0; background: transparent; margin-top: 16px; border-radius: 0; }
+.map-links > a, .map-links > a + a { border: 1px solid var(--hairline); border-radius: 12px; background: #fffdf9; min-height: 52px; font-size: 12.5px; gap: 9px; color: #6f5c4b; transition: background .25s, border-color .25s; }
+.map-links > a:hover { background: #f8f3ed; border-color: #ddcfbf; }
+.map-links .map-brand { width: 20px; height: 20px; font-size: 11px; border-radius: 6px; }
+.map-links .kakao svg { width: 12px; height: 12px; }
+.map-secondary-actions { margin: 10px 0 20px; }
+.transport-list summary { font-size: 13.5px; color: #6f5c4b; }
+.transport-copy { font-size: 12.5px; color: #8f7f71; }
+.location-source { font-size: 11px; }
+
+/* Guest photos, RSVP, guestbook */
+.gallery-empty p { font-size: 12.5px; }
+.gallery-empty > span { font-size: 9px; letter-spacing: 2.5px; }
+.guest-photo-intro { font-family: var(--serif); font-size: 13.5px; color: #8d7b6b; }
+.guest-photo-notice, .photo-privacy { font-size: 12px; }
+.photo-file-hint { font-size: 11px; }
+.invitation-card .photo-form-fields > label { font-size: 12.5px; }
+.invitation-card .photo-form-fields .photo-consent > span, .guestbook-form .photo-consent, .rsvp-form .photo-consent { font-size: 11.5px; }
+.rsvp-section-note { font-size: 11.5px; }
+.rsvp-privacy { font-size: 10.5px; }
+.rsvp-dialog h2 { font-family: var(--serif); }
+.rsvp-choices span { font-size: 12.5px; }
+.guestbook-entry strong { font-size: 13px; }
+.guestbook-entry time { font-size: 10.5px; }
+.guestbook-entry > p { font-size: 13px; }
+.guestbook-empty { font-size: 12px; }
+.notice-list summary { font-size: 13.5px; color: #806b57; }
+.notice-list p { font-size: 12.5px; }
+
+/* Closing & footer */
+.closing-section p { font-family: var(--serif); font-size: 13.5px; color: #8a7663; }
+.closing-section .closing-names { font-size: 13.5px; }
+.share-buttons button { font-size: 12px; }
+.footer > p { font-size: 9px; letter-spacing: 3px; }
+
+@media (max-width:360px) {
+  .cover h1 { font-size: 22px; letter-spacing: 3px; }
+  .invitation-copy { font-size: 12.5px; }
+  .section-nav a { font-size: 10.5px; }
+  .map-links > a, .map-links > a + a { font-size: 12px; }
+}
+
+/* 크게 보기 창: 확대 없이 화면에 맞춰 보여 줍니다 */
+.image-dialog,.image-dialog *{touch-action:pan-x pan-y}
+.image-dialog.is-map #dialog-image{cursor:default}
+
+/* 표지 사진: 관리자 페이지에서 고른 사진을 확인하는 동안 잠시 비워 둡니다. 스크립트가 멈춰도 4초 뒤에는 보입니다. */
+.cover.is-cover-pending .cover-image { opacity: 0; animation: cover-failsafe 0s 4s forwards; }
+@keyframes cover-failsafe { to { opacity: 1; } }
+
+/* 언제든 참석 의사를 전할 수 있는 떠 있는 버튼 (표지·참석 의사 칸·맨 아래에서는 숨김) */
+.rsvp-floating { position: fixed; z-index: 7; right: max(16px, calc(50% - 224px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #6e5f52f2; color: #fff; font-size: 11.5px; letter-spacing: .2px; box-shadow: 0 6px 22px #332b261f; animation: fade-in .35s ease-out both; }
+.rsvp-floating svg { width: 15px; height: 15px; }
+.rsvp-floating:active { transform: translateY(1px); }
+
+/* 표지 사진이 없을 때: 따뜻한 아이보리 배경에 짙은 갈색 글자를 둡니다 */
+.cover:not(.has-cover-photo) { background: radial-gradient(120% 70% at 50% 18%, #fffdf9 0%, #f7f1e8 50%, #ece2d5 100%); color: #4a3d31; }
+.cover:not(.has-cover-photo) .cover-shade { display: none; }
+.cover:not(.has-cover-photo) .cover-title-line { background: #bba893; }
+.cover:not(.has-cover-photo) .name-and { color: #8f7c69; }
+.cover:not(.has-cover-photo) .cover-caption { color: #66574a; }
+.cover:not(.has-cover-photo) .scroll-cue span { border-color: #bba893; }
+.cover:not(.has-cover-photo) .cover-script { text-shadow: none; }
+.cover:not(.has-cover-photo)::after { border-color: #ddd1c3; }
+
+/* 마음 전하실 곳: 신랑측·신부측 카드 */
+.account-section { background: #f7f3ec; }
+.account-list { margin-top: 32px; display: grid; gap: 14px; }
+.account-list details.account-group { margin: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fffdf9; box-shadow: 0 2px 14px #4a3d310d; }
+.account-list .account-group summary { padding: 18px 20px; font-size: 13px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.account-chevron { width: 9px; height: 9px; border-left: 1px solid #9c8c7d; border-top: 1px solid #9c8c7d; transform: rotate(45deg); margin-top: 4px; transition: transform .2s; }
+.account-group:not([open]) .account-chevron { transform: rotate(225deg); margin-top: -4px; }
+.account-body { background: #efe8de; padding: 14px; display: grid; gap: 12px; }
+.account-card { background: #fffdf9; border-radius: 12px; padding: 20px 18px 18px; box-shadow: 0 3px 12px #4a3d3110; }
+.account-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; color: var(--ink); }
+.account-number { font-variant-numeric: tabular-nums; letter-spacing: .2px; text-align: right; word-break: keep-all; }
+.account-copy { margin-top: 16px; width: 100%; min-height: 46px; padding: 0 18px; border-radius: 8px; background: #6f5f50; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: space-between; }
+.account-copy svg { width: 17px; height: 17px; }
+.account-copy:active { background: #5d4f42; }
+.account-list summary::-webkit-details-marker { display: none; }
+
+/* 맨 아래 공유 버튼: 카카오톡으로 전하기, 주소 복사하기 */
+.footer .share-buttons { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 6px 4px 28px; }
+.footer .share-buttons button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 0 22px; border-radius: 16px; font-size: 13.5px; letter-spacing: -.1px; text-align: left; }
+.footer .share-buttons svg { width: 20px; height: 20px; stroke-width: 1.6; }
+.footer .share-copy { background: #7d6c5d; color: #fff; }
+.footer .share-buttons button:active { filter: brightness(.96); }
+
+/* 안내사항: 흰 카드 한 장씩, 옆으로 밀어 넘기기 */
+.notice-section { background: #f3eee6; }
+.notice-slider { margin-top: 30px; }
+.notice-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: 16px; }
+.notice-track::-webkit-scrollbar { display: none; }
+.notice-card { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; background: #fffdf9; border-radius: 16px; padding: 38px 28px 40px; text-align: left; box-shadow: 0 4px 18px #4a3d3110; min-height: 230px; }
+.notice-card h3 { font-family: var(--serif); font-weight: 500; font-size: 16px; color: #7a6550; text-align: center; margin-bottom: 22px; letter-spacing: .5px; }
+.notice-card p { font-size: 13px; line-height: 2; color: var(--ink); word-break: keep-all; white-space: pre-wrap; }
+.notice-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding: 0 4px; }
+.notice-arrow { width: 44px; height: 44px; display: grid; place-items: center; background: transparent; color: #7a6550; }
+.notice-arrow:disabled { opacity: .3; }
+.notice-count { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* SVG 원본 너비 390 중 글씨가 차지하는 299.02만 표지 너비의 95%에 맞춥니다. */
+.cover-dim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(52, 43, 38, .58); }
+.cover-lettering { position: absolute; z-index: 2; inset: 0; width: 95%; height: 100%; margin: 0 auto; pointer-events: none; }
+.cover-lettering svg {
+  position: absolute;
+  top: 56%;
+  left: 0;
+  width: 100%;
+  height: auto;
+  transform: translate(-0.143%, -50%) scale(calc(390 / 299.02));
+  fill: none;
+  stroke-width: 6px;
+  overflow: visible;
+}
+.cover-lettering svg path { stroke: #e9a6ad; }
+@media (prefers-reduced-motion: no-preference) {
+  .cover-lettering svg path {
+    stroke-dasharray: 3219;
+    stroke-dashoffset: 3219;
+    animation: lettering-write 2.8s ease-in-out .3s forwards;
+  }
+}
+@keyframes lettering-write { from { stroke-dashoffset: 3219; } to { stroke-dashoffset: 0; } }
+.cover.lettering-done .cover-lettering, .cover.lettering-done .cover-dim { animation: lettering-out 1s ease .4s forwards; }
+html.lettering-lock, html.lettering-lock body { overflow: hidden; overscroll-behavior: none; }
+@keyframes lettering-out { to { opacity: 0; visibility: hidden; } }
+.cover:not(.has-cover-photo) .cover-dim { display: none; }
+/* 글씨를 쓰는 동안에는 표지 사진이 늦게 와도 밝은 바탕 대신 어두운 바탕에서 사진이 떠오르고, 막도 처음부터 씌웁니다. */
+html[data-lettering="pending"] .cover, html[data-lettering="written"] .cover { background: #3b322c; }
+/* 쓰는 동안 사진을 아주 살짝 흐리게 했다가, 글씨가 사라질 때 함께 선명해집니다. */
+.cover-image { transition: filter 1s ease .4s; }
+html[data-lettering="pending"] .cover-image { filter: brightness(.91) saturate(.6) blur(2px); }
+html[data-lettering="pending"] .cover .cover-dim, html[data-lettering="written"] .cover .cover-dim { display: block; }
+
+/* 갤러리 더 보기 */
+.gallery-more { margin: 18px auto 0; font-size: 12px; color: #7a6550; gap: 6px; }
+.gallery-more svg { width: 14px; height: 14px; }
+.account-role { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+
+/* ───────── 살롱 스타일(참고 청첩장과 비슷한 흐름) ─────────
+   흰빛 아이보리 바탕, 명조 본문, 금빛 갈색 제목, 황토색 버튼, 넉넉한 여백, 섹션 사이 큰 사진. */
+:root { --salon-title: #8a7150; --salon-button: #86714f; --salon-text: #4f4740; --salon-soft: #f6f2ec; }
+body { background: #efece8; }
+.invitation-card { background: #fffdf9; }
+.invitation-card .section { padding: 86px 30px; background: transparent; }
+.invitation-card .section-kicker { display: none; }
+.invitation-card h2 { font-family: var(--serif); font-size: 20px; font-weight: 400; letter-spacing: 0; color: var(--salon-title); margin-bottom: 34px; }
+.invitation-card .section-description,
+.invitation-copy, .guest-photo-intro, .guest-photo-notice, .rsvp-section .section-description { font-family: var(--serif); font-size: 14.5px; line-height: 2; color: var(--salon-text); letter-spacing: -.2px; }
+.invitation-card .button { font-family: var(--serif); font-size: 14px; min-height: 44px; min-width: 168px; border-radius: 3px; }
+.invitation-card .button-primary, .invitation-card .button-camera { background: var(--salon-button); border-color: var(--salon-button); color: #fff; box-shadow: 0 2px 6px #3a2f2126; }
+.invitation-card .button-primary:hover, .invitation-card .button-camera:hover { background: #75613f; }
+.invitation-card .button-outline { border-color: #d9cdbb; color: #6a5638; background: #fff; }
+
+/* 표지: 사진을 꽉 채우고, 아래쪽에 날짜 줄과 영어 문구 */
+.cover::after { display: none; }
+.cover { height: 100svh; min-height: 640px; max-height: 860px; }
+/* 글씨가 끝나면 표지 사진에 필터나 그늘을 남기지 않습니다. 이름과 날짜는 글자 그림자로만 읽히게 합니다. */
+.cover-shade { display: none; }
+.cover.has-cover-photo .cover-title { text-shadow: 0 1px 8px #0000006b, 0 0 2px #0000004d; }
+.cover-title { top: auto; bottom: 48px; left: 0; right: 0; }
+.cover-dateline { font-family: var(--serif); font-size: 16px; letter-spacing: .5px; color: #fffaf2; margin-bottom: 18px; }
+.cover .cover-script, .cover .cover-script em { font-family: var(--serif); font-style: normal; font-size: 17px; line-height: 1.5; letter-spacing: .2px; }
+.cover h1 { font-family: var(--serif); font-size: 18px; font-weight: 400; letter-spacing: 3px; gap: 14px; margin-top: 10px; }
+.cover .name-and { font-size: 15px; }
+.cover-caption { font-family: var(--serif); font-size: 12.5px; margin-top: 10px; }
+.cover:not(.has-cover-photo) .cover-title { color: #5a4c3f; }
+
+/* 초대 글 */
+.letter-section .flower-mark { display: none; }
+.invitation-copy { margin-top: 0; }
+.family-list { font-family: var(--serif); margin-top: 48px; color: var(--salon-text); }
+.family-list strong { color: var(--salon-title); font-weight: 500; }
+
+/* 예식 안내: 날짜, 장소, 둥근 사진, 달력 */
+.calendar-section .wedding-date { font-family: var(--serif); font-size: 16.5px; color: var(--salon-text); margin: 0; }
+.wedding-venue { font-family: var(--serif); font-size: 15px; color: var(--salon-text); margin-top: 4px; }
+.calendar-section .calendar-heading { display: flex; justify-content: center; gap: 6px; margin: 36px 0 18px; font-family: var(--serif); font-size: 17px; color: var(--salon-title); }
+.calendar-section .calendar th { font-family: var(--serif); font-weight: 500; color: var(--salon-text); }
+.calendar-section .calendar th.sunday, .calendar-section .calendar td.sunday { color: #a07a4e; }
+.calendar-section .calendar td { font-family: var(--serif); color: #6b625a; height: 42px; }
+.calendar-section .wedding-day { position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 38px; height: 38px; padding-bottom: 3px; border-radius: 0; background: none; box-shadow: none; color: #fff; font-size: 13px; }
+.calendar-section .wedding-day::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--salon-button); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.calendar-section .wedding-day::after { display: none; }
+.calendar-section .countdown { margin-top: 30px; }
+.calendar-section .countdown-caption { font-family: var(--serif); font-size: 14.5px; color: var(--salon-text); }
+.calendar-section .countdown-caption::before { content: '🫶 '; }
+
+/* 섹션 사이 큰 사진 */
+
+/* 갤러리: 세 칸 격자 */
+.gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 0; }
+.gallery-grid button, .gallery-grid button:nth-child(5n + 1) { grid-column: auto; aspect-ratio: 1; border-radius: 0; }
+.gallery-grid img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-section .section-description { margin-bottom: 22px; }
+.gallery-more { font-family: var(--serif); font-size: 14px; color: var(--salon-text); margin-top: 22px; }
+
+/* 게스트 사진: 안내 상자 */
+.guest-photo-section { background: transparent; }
+.guest-photo-illustration { display: none; }
+/* 스냅 작가 안내 카드: 옅은 회색 카드에 안내 문구, 점선 아래에 올리기 버튼 */
+.guest-snap-card { background: #f8f7f5; border-radius: 6px; box-shadow: 0 2px 12px #3a2f2117; padding: 34px 22px 30px; margin-top: 28px; font-family: var(--serif); color: var(--salon-text); }
+.guest-snap-card p, .snap-list { font-family: var(--serif); font-size: 14.5px; line-height: 2; color: var(--salon-text); word-break: keep-all; }
+.snap-title { margin-bottom: 22px; }
+.snap-list { list-style: none; padding: 0; margin: 0 0 22px; }
+.snap-call { margin-bottom: 14px; }
+.guest-snap-card .guest-photo-notice { font-size: 12.5px; color: #8f8174; margin: 0; }
+.snap-divider { border: 0; border-top: 1.5px dashed #c9c2b9; margin: 24px 0 22px; }
+.guest-photo-section form { background: transparent; box-shadow: none; padding: 0; margin: 0; }
+.guest-snap-card .photo-pick-actions { grid-template-columns: 1fr; gap: 10px; max-width: 280px; margin: 0 auto; }
+.guest-snap-card .photo-pick-actions .button { min-height: 50px; font-size: 13.5px; }
+.guest-photo-thanks { display: none; }
+
+/* 안내사항: 위쪽 탭 */
+.notice-section { background: transparent; }
+.notice-slider { margin-top: 0; }
+.notice-tabs { display: flex; border-bottom: 1px solid #e4dccf; margin-bottom: 26px; }
+.notice-tab { flex: 1; min-height: 46px; background: transparent; font-family: var(--serif); font-size: 14.5px; color: #9a8c7c; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.notice-tab[aria-selected="true"] { color: var(--salon-title); border-bottom-color: #6b5a3e; }
+.notice-track { border-radius: 0; }
+.notice-card { background: transparent; box-shadow: none; border-radius: 0; padding: 6px 6px 0; text-align: center; min-height: 0; }
+.notice-card h3 { display: none; }
+.notice-card p { font-family: var(--serif); font-size: 14.5px; line-height: 2; color: var(--salon-text); }
+
+/* 오시는 길 */
+.venue-heading h3 { font-family: var(--serif); font-size: 17px; font-weight: 400; color: var(--salon-text); }
+.venue-heading p { font-family: var(--serif); font-size: 14.5px; color: var(--salon-text); }
+.venue-map-card { border-radius: 4px; overflow: hidden; box-shadow: 0 2px 8px #3a2f211c; }
+.map-links { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.map-links > a, .map-links > a + a { border: 0; border-radius: 0; background: #fff; box-shadow: 0 1px 5px #3a2f2124; min-height: 40px; font-size: 12px; color: #3d3630; gap: 5px; padding: 0 2px; }
+.map-links .map-brand { width: 16px; height: 16px; font-size: 9px; border-radius: 4px; }
+.transport-list { margin-top: 40px; text-align: left; border: 0; }
+.transport-list details { border: 0; padding: 0 8px; }
+.transport-list summary { min-height: 0; padding: 0 0 10px; font-family: var(--serif); font-size: 15.5px; color: var(--salon-title); pointer-events: none; gap: 8px; }
+.transport-list .details-plus { display: none; }
+.transport-icon { color: var(--salon-title); }
+.transport-copy { font-family: var(--serif); font-size: 14px; line-height: 2; color: var(--salon-text); padding: 0 0 34px; }
+.transport-copy strong { color: var(--salon-text); font-weight: 500; }
+
+/* 마음 전하실 곳: 접힌 상자 */
+.account-list details.account-group { border: 1px solid #d6cdc1; border-radius: 4px; box-shadow: 0 1px 4px #3a2f2114; background: #fff; }
+.account-list .account-group summary { font-family: var(--serif); font-size: 15px; color: var(--salon-title); padding: 12px 20px; min-height: 48px; }
+.account-list .account-group + .account-group { margin-top: 14px; }
+
+/* 방명록: 흰 카드(이름·날짜, 아래 글), 내 글에는 오른쪽 위 ×, 아래에 '전체보기'와 '작성' 버튼 */
+.guestbook-section { background: #fffdf9; }
+.guestbook-list { gap: 18px; }
+.guestbook-entry { position: relative; background: #fff; border: 0; border-radius: 6px; box-shadow: 0 2px 10px #3a2f211a; padding: 26px 46px 24px 22px; }
+.guestbook-entry-header { justify-content: flex-start; gap: 14px; }
+.guestbook-remove { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; display: grid; place-items: center; background: transparent; font-family: Arial, sans-serif; font-size: 22px; line-height: 1; color: #4f4740; }
+.guestbook-entry-actions { justify-content: flex-start; margin-top: 6px; }
+.guestbook-entry-actions button { padding-left: 0; font-size: 12px; color: #9a8c7c; }
+.guestbook-actions { display: flex; justify-content: space-between; margin-top: 28px; }
+.guestbook-actions #guestbook-write { margin-left: auto; }
+.guestbook-action { min-width: 96px; min-height: 40px; padding: 6px 18px; background: #fff; border: 1.5px solid #d6d2cc; border-radius: 4px; box-shadow: 0 1px 4px #3a2f2114; font-family: var(--serif); font-size: 15px; color: var(--salon-text); }
+.guestbook-section .guestbook-form { margin-top: 22px; }
+
+.guestbook-entry strong { font-family: var(--serif); font-size: 15px; color: var(--salon-title); }
+.guestbook-entry time { font-family: var(--serif); font-size: 11px; color: #9a8c7c; }
+.guestbook-entry > p { font-family: var(--serif); font-size: 14px; color: var(--salon-text); }
+
+/* 마무리와 맨 아래 */
+.closing-section { background: var(--salon-soft); }
+.closing-section p { font-family: var(--serif); font-size: 14.5px; color: var(--salon-text); }
+.footer { background: #fffdf9; }
+
+/* 오른쪽 아래 동그란 '맨 위로' 버튼 */
+.top-floating { position: fixed; z-index: 7; right: max(16px, calc(50% - 224px)); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #f4f1ecf0; color: #9a8f84; box-shadow: 0 2px 10px #0000001f; }
+.top-floating svg { width: 20px; height: 20px; }
+
+/* 게스트스냅 사진 올리기 페이지 (upload.html) */
+.upload-page { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #fffdf9; padding: 22px 24px 40px; color: var(--salon-text); font-family: var(--serif); text-align: center; }
+.upload-back { display: inline-block; align-self: flex-start; font-family: var(--sans); font-size: 12.5px; color: #8f8174; text-decoration: none; padding: 6px 0; }
+.upload-page > .upload-back { display: block; text-align: left; }
+.upload-head { margin-top: 26px; }
+.upload-kicker { font-family: var(--english); font-style: italic; letter-spacing: .18em; font-size: 13px; color: #b19c84; }
+.upload-head h1 { font-family: var(--serif); font-weight: 500; font-size: 26px; letter-spacing: .06em; color: var(--salon-title); margin: 8px 0 10px; }
+.upload-sub { font-size: 14px; color: #8d7b6b; }
+.upload-photo { margin: 28px auto 0; width: 100%; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; box-shadow: 0 6px 24px #4a3d3118; }
+.upload-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.upload-intro { margin-top: 30px; }
+.upload-intro p, .upload-intro .snap-list { font-size: 14.5px; line-height: 2; color: var(--salon-text); word-break: keep-all; }
+.upload-rules { margin-top: 26px; border: 1px solid #e3d9cd; border-radius: 14px; padding: 20px 20px 18px; text-align: left; background: #fff; }
+.upload-rules h2 { font-family: var(--serif); font-size: 15px; font-weight: 500; color: var(--salon-title); text-align: center; margin: 0 0 12px; }
+.upload-rules ul { list-style: none; margin: 0; padding: 0; }
+.upload-rules li { position: relative; padding-left: 13px; font-size: 13px; line-height: 1.9; color: #7d6e61; word-break: keep-all; }
+.upload-rules li::before { content: '*'; position: absolute; left: 0; color: #b19c84; }
+.upload-form { margin-top: 30px; text-align: left; }
+.upload-form .guest-photo-notice { text-align: center; font-size: 12.5px; color: #8f8174; margin: 0; }
+.upload-fields { margin-top: 10px; }
+.upload-fields > label:not(.photo-consent), .upload-label { display: block; margin: 18px 0 8px; font-size: 13px; color: #8c7864; }
+.upload-fields label > span:not(:only-child) { margin-left: 5px; color: #b5a18d; font-size: 11px; }
+.upload-fields input[type=text], .upload-fields textarea { border-color: #e8dfd4; background: #fff; border-radius: 10px; color: #756351; font-size: 16px; }
+.upload-drop { width: 100%; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1.5px dashed #cdbfae; border-radius: 14px; background: #fbf8f4; color: #9d8b79; font-family: var(--serif); font-size: 13.5px; cursor: pointer; }
+.upload-drop:hover, .upload-drop:focus-visible { background: #f6f1ea; border-color: #b8a58f; }
+.upload-plus { font-family: var(--sans); font-size: 40px; font-weight: 300; line-height: 1; color: #b19c84; }
+.upload-camera { display: block; margin: 10px auto 0; font-size: 12.5px; color: #8f8174; text-decoration: underline; text-underline-offset: 3px; }
+.upload-fields .photo-consent { margin-top: 22px; }
+.upload-fields .photo-consent input { accent-color: #a5917e; }
+.upload-fields .photo-consent > span { font-size: 12px; color: #9a8773; }
+.upload-fields .photo-privacy { font-size: 11.5px; color: #aa9988; }
+.upload-submit { display: block; width: 100%; margin-top: 26px; min-height: 52px; border-radius: 999px; background: #5a4a3d; color: #fffdf9; font-family: var(--serif); font-size: 15px; letter-spacing: .08em; border: 0; cursor: pointer; }
+.upload-submit:disabled { background: #cfc4b8; cursor: default; }
+.upload-footer { margin-top: 46px; font-family: var(--english); font-size: 12px; letter-spacing: .2em; color: #b5a593; }
+.upload-body .photo-selection-item { border-color: #e9e0d6; border-radius: 10px; background: #fff; }
+
+/* 참석 의사 팝업: 스르르 나타나며 살짝 떠오릅니다. */
+.rsvp-dialog[open] { animation: rsvp-rise .8s cubic-bezier(.22, .61, .36, 1) both; }
+.rsvp-dialog[open]::backdrop { animation: rsvp-veil .8s ease both; }
+@keyframes rsvp-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes rsvp-veil { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rsvp-dialog[open], .rsvp-dialog[open]::backdrop { animation: none; } }
+
+/* 참석 의사 팝업: 휴대폰에서 한결 작게(양옆 여백을 넓히고 높이를 줄여 뒤의 표지가 보이도록) */
+@media (max-width: 520px) {
+  .rsvp-dialog { width: 340px; max-width: calc(100vw - 56px); max-height: min(78svh, 680px); padding: 28px 20px 20px; border-radius: 18px; }
+  .rsvp-dialog .section-kicker { font-size: 9px; margin-bottom: 9px; }
+  .rsvp-dialog h2 { font-size: 18px; }
+  #rsvp-dialog-description { font-size: 11.5px; line-height: 1.85; margin: 10px 0 18px; }
+  .rsvp-event { padding: 16px 12px; margin-bottom: 18px; }
+  .rsvp-event p { font-size: 11.5px; line-height: 1.85; }
+  .rsvp-event p:first-child { font-size: 13px; }
+  .rsvp-event-line { margin: 12px auto; }
+  .rsvp-dialog .button { min-height: 44px; }
+  .rsvp-choice-group { margin-bottom: 15px; }
+  .rsvp-choices span { min-height: 42px; padding: 9px 3px; }
+  .rsvp-form input[type=text], .rsvp-form select, .rsvp-form textarea { min-height: 42px; padding: 9px 11px; font-size: 16px; }
+  .rsvp-privacy { margin: 9px 0 16px; }
+}
+
+/* 참석 팝업이 열릴 때 × 버튼에 포커스 테두리가 생기지 않도록, 처음 포커스는 제목에 둡니다(키보드로 옮기면 테두리가 보입니다). */
+.rsvp-dialog h2[tabindex="-1"]:focus { outline: none; }
+.dialog-close:focus:not(:focus-visible) { outline: none; }
+
+/* 표지 사진은 글씨가 끝나면 원본 그대로 보여 줍니다: 밝기·채도 필터, 확대(scale), 스크롤 따라 움직이는 효과를 모두 뺍니다.
+   (styles.css의 기본 필터 brightness(.86) saturate(.62)도 여기서 끕니다.) 어둡게 덮는 건 글씨를 쓰는 동안만입니다. */
+.cover-image { filter: none; transform: none; }
+html[data-lettering="pending"] .cover-image { filter: brightness(.91) saturate(.6) blur(2px); }
+
+/* 배경음악 피아노 샘플 출처 표시(CC BY 3.0) */
+.music-credit { display: block; margin-top: 10px; font-size: 9px; line-height: 1.5; color: #c9b8a6; text-align: center; }
+.music-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ───────── 정렬 다듬기(360·390·430px 점검) ───────── */
+/* 가운데 정렬 글이 좁은 화면에서 한 단어만 다음 줄로 떨어지지 않게: 초대 글은 화면 폭에 맞춰 살짝 줄이고, 나머지는 줄 길이를 고르게 나눕니다. */
+.invitation-copy { font-size: clamp(13px, 3.5vw, 14.5px); }
+@media (max-width: 370px) { .invitation-card .section { padding-inline: 22px; } }
+.invitation-copy p, .invitation-card .section-description, .closing-section p, .notice-card p, .guest-snap-card p, .upload-intro p, .rsvp-section .section-description { text-wrap: balance; }
+.guest-snap-card .snap-title, .upload-intro .snap-title { white-space: nowrap; font-size: min(14.5px, 3.7vw); }
+/* 촬영 부탁 목록: 목록을 가운데에 두고 번호는 왼쪽으로 가지런히 */
+.snap-list { display: table; margin-left: auto; margin-right: auto; text-align: left; }
+/* 남은 시간: 숫자 높이를 고르게(lining), 콜론은 숫자 가운데 높이에 */
+.countdown > div > span { font-variant-numeric: lining-nums tabular-nums; }
+.countdown > b { display: flex; align-items: center; height: calc(34px * 1.2); line-height: 1; }
+/* 지도 앱 버튼: 글자가 두 줄로 꺾이지 않게, 좁은 화면에서는 두 칸씩 두 줄로 */
+.map-links > a { white-space: nowrap; }
+@media (max-width: 400px) { .map-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .map-links > a, .map-links > a + a { min-height: 44px; font-size: 12.5px; } }
+/* 방명록: '전체 보기'가 없을 때 '작성' 버튼을 가운데로 */
+.guestbook-actions:has(#guestbook-all[hidden]) #guestbook-write { margin-right: auto; }
+/* 사진 올리기: 동의 문구가 아래 안내 문구와 같은 줄에서 시작하고, 크기·색도 의도대로 */
+.upload-fields label.photo-consent > span:not(:only-child) { margin-left: 0; font-size: 12px; color: #9a8773; }
+
+/* 아이폰이 숫자를 전화번호로 알아보고 밑줄을 긋지 않도록 합니다(계좌번호 등). */
+a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; pointer-events: none; }
+.account-number { -webkit-text-decoration: none; text-decoration: none; }
+
+/* 관리자 '계좌' 탭 */
+.admin-account-list { display: grid; gap: 12px; }
+.admin-account-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px 12px; align-items: end; background: #fff; border: 1px solid #e7e0d6; border-radius: 6px; padding: 16px 18px; }
+.admin-account-title { grid-column: 1 / -1; font-family: var(--serif); font-size: 15px; color: var(--deep); }
+.admin-account-field { display: grid; gap: 5px; font-size: 11px; color: #907e6b; }
+.admin-account-field input { width: 100%; min-height: 41px; border: 1px solid #e7e0d6; border-radius: 4px; background: #fff; padding: 9px; font: 13px var(--sans); color: var(--ink); }
+.admin-account-visible { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b594a; min-height: 32px; }
+.admin-account-visible input { width: 17px; height: 17px; accent-color: #6f5f50; }
+.admin-account-save { margin: 20px auto 0; display: flex; background: #6f5f50; color: #fff; }
+.admin-account-save:disabled { opacity: .6; }
+@media (max-width: 560px) { .admin-account-row { grid-template-columns: 1fr 1fr; } .admin-account-row .admin-account-field:nth-of-type(3) { grid-column: 1 / -1; } }

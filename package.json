@@ -1,0 +1,21 @@
+{
+  "name": "minsu-jiseong-wedding",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "손민수와 전지성의 모바일 청첩장 · 2027년 5월 1일",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node --check app.js && node --check wedding.config.js && node --check photo-api.js && node --check photo-upload.js && node --check photo-zip.js && node --check guest-photos.js && node --check photo-admin.js && node --check motion.js && node --check rsvp.js && node --check rsvp-admin.js && node --check guestbook.js && node --check guestbook-admin.js && node --check accounts-admin.js && node --test tests/*.test.mjs",
+    "test:browser": "playwright test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.66.0"
+  }
+}
