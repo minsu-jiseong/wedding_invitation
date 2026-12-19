@@ -385,8 +385,6 @@ body:not(.admin-page) {
 .image-dialog.is-map #dialog-image{cursor:default}
 
 /* 표지 사진: 관리자 페이지에서 고른 사진을 확인하는 동안 잠시 비워 둡니다. 스크립트가 멈춰도 4초 뒤에는 보입니다. */
-.cover.is-cover-pending .cover-image { opacity: 0; animation: cover-failsafe 0s 4s forwards; }
-@keyframes cover-failsafe { to { opacity: 1; } }
 
 /* 언제든 참석 의사를 전할 수 있는 떠 있는 버튼 (표지·참석 의사 칸·맨 아래에서는 숨김) */
 .rsvp-floating { position: fixed; z-index: 7; right: max(16px, calc(50% - 224px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #6e5f52f2; color: #fff; font-size: 11.5px; letter-spacing: .2px; box-shadow: 0 6px 22px #332b261f; animation: fade-in .35s ease-out both; }
@@ -716,3 +714,6 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .admin-account-save { margin: 20px auto 0; display: flex; background: #6f5f50; color: #fff; }
 .admin-account-save:disabled { opacity: .6; }
 @media (max-width: 560px) { .admin-account-row { grid-template-columns: 1fr 1fr; } .admin-account-row .admin-account-field:nth-of-type(3) { grid-column: 1 / -1; } }
+
+/* The cover is decoded before handwriting; do not fade the photograph in later. */
+.cover-image { animation: none; }

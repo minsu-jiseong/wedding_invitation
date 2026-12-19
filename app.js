@@ -204,27 +204,48 @@ function renderGallery() {
 
 // 관리자 페이지에서 고른 표지 사진을 보여 줍니다. 정해 둔 사진이 없으면 아이보리 배경과 글자만 둡니다(GitHub에서 사진을 받지 않음).
 let coverSettled = false;
+let finishCoverReady;
+const coverReady = new Promise(resolve => { finishCoverReady = resolve; });
 function revealCover() {
   if (coverSettled) return;
   coverSettled = true;
+  clearTimeout(coverTimeout);
   $('.cover').classList.remove('is-cover-pending');
+  finishCoverReady();
 }
-function useCover(cover) {
+async function useCover(cover, retry = false) {
+  // A timed-out opening keeps its plain fallback instead of changing photographs
+  // underneath handwriting that has already started.
+  if (coverSettled && !retry) return;
   if (!cover?.src) return revealCover();
-  const image = new Image();
-  image.onload = () => {
-    $('#cover-image').src = cover.src;
-    $('#cover-image').alt = cover.alt;
-    $('#cover-image').hidden = false;
-    $('.cover').classList.add('has-cover-photo');
-    revealCover();
-  };
-  image.onerror = revealCover;
+  const image = $('#cover-image');
+  image.fetchPriority = 'high';
+  image.loading = 'eager';
+  image.decoding = 'async';
   image.src = cover.src;
+  image.alt = cover.alt || '';
+  try {
+    if (image.decode) await image.decode();
+    else await new Promise((resolve, reject) => {
+      if (image.complete) return image.naturalWidth ? resolve() : reject(new Error('Cover unavailable'));
+      image.onload = resolve;
+      image.onerror = reject;
+    });
+    if (coverSettled && !retry) return;
+    image.hidden = false;
+    $('.cover').classList.add('has-cover-photo');
+    // Let the decoded photograph paint before inserting the animated SVG.
+    requestAnimationFrame(() => requestAnimationFrame(revealCover));
+  } catch {
+    if (coverSettled && !retry) return;
+    image.hidden = true;
+    image.removeAttribute('src');
+    revealCover();
+  }
 }
-setTimeout(revealCover, 3500);
+const coverTimeout = setTimeout(revealCover, 3500);
 
-async function loadCloudGallery() {
+async function loadCloudGallery(retry = false) {
   if (!photoApi.configured) return revealCover();
   $('#gallery-retry').hidden = true;
   $('#gallery-status').hidden = false;
@@ -233,7 +254,7 @@ async function loadCloudGallery() {
     const photos = await photoApi.publicPhotos();
     galleryPhotos = [...config.gallery, ...photos.filter(photo => !photo.is_cover)];
     renderGallery();
-    useCover(photos.find(photo => photo.is_cover));
+    useCover(photos.find(photo => photo.is_cover), retry);
     $('#gallery-status').hidden = true;
   } catch {
     revealCover();
@@ -338,6 +359,7 @@ function lockUntilWritten() {
 
 // 붓의 경로를 글자 윤곽 안에서만 보여 주어 가는 획과 붓결을 살립니다.
 async function startLettering() {
+  await coverReady;
   const box = $('#cover-lettering');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!box || location.hash) return letteringGone();
@@ -500,7 +522,7 @@ fillDetails();
 renderCalendar();
 renderGallery();
 loadCloudGallery();
-$('#gallery-retry').addEventListener('click', loadCloudGallery);
+$('#gallery-retry').addEventListener('click', () => loadCloudGallery(true));
 // 참석 응답과 방명록은 하객 사진과 같은 익명 연결을 씁니다. 사진 올리기는 upload.html에서 합니다.
 const guestApi = new PhotoApi(window.WEDDING_PHOTOS, { storage: browserStorage('guest') });
 initRsvp(guestApi, config);
