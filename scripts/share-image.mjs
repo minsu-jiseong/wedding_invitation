@@ -79,7 +79,12 @@ export async function prepare({ dist = path.join(root, 'dist'), config, fetcher 
   const tag = tagFor(cover);
   await writeFile(path.join(dist, 'share-cover.txt'), `${tag}\n`);
   const indexFile = path.join(dist, 'index.html');
-  await writeFile(indexFile, withShareImage(await readFile(indexFile, 'utf8'), tag));
+  // 표지를 먼저 내려받고, 방문 시 공개 목록의 사진 번호와 일치할 때만 표시합니다.
+  const preload = cover && /^[a-z0-9-]+$/i.test(cover.id)
+    ? `<link rel="preload" as="image" fetchpriority="high" href="./assets/share-cover.jpg?v=${tag}" data-cover-id="${cover.id}">`
+    : '';
+  const html = withShareImage(await readFile(indexFile, 'utf8'), tag);
+  await writeFile(indexFile, html.replace(/<!-- cover-preload -->|<link [^>]*data-cover-id="[^"]+"[^>]*>/, preload || '<!-- cover-preload -->'));
   log(`미리보기 사진: ${cover ? '관리자 페이지에서 고른 표지' : '기본 표지'} (${tag})`);
   return tag;
 }

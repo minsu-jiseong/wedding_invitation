@@ -82,16 +82,40 @@ function fillDetails() {
   }));
 }
 
-// 카카오맵 퍼가기 지도가 차단되거나 늦게 실패하면 공식 약도로 대신 보여 줍니다.
-function watchKakaoMap() {
+function whenNear(element, margin) {
+  if (!('IntersectionObserver' in window)) return Promise.resolve();
+  return new Promise(resolve => {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      resolve();
+    }, { rootMargin: margin + 'px 0px' });
+    observer.observe(element);
+  });
+}
+
+// 약도를 먼저 보여 주고, 카카오맵이 준비된 후에만 지도로 바꿉니다.
+async function watchKakaoMap() {
   const frame = $('#venue-live-map');
-  const container = frame?.querySelector('.root_daum_roughmap');
-  if (!frame || !container) return;
-  const rendered = () => container.childElementCount > 0;
-  if (rendered()) return frame.classList.add('is-ready');
-  const observer = new MutationObserver(() => { if (rendered()) { frame.classList.add('is-ready'); observer.disconnect(); } });
-  observer.observe(container, { childList: true });
-  setTimeout(() => { if (!rendered()) { observer.disconnect(); frame.classList.add('is-fallback'); } }, 9000);
+  const iframe = frame.querySelector('iframe');
+  await whenNear(frame, 1200);
+  iframe.addEventListener('load', () => {
+    const container = iframe.contentDocument?.querySelector('.root_daum_roughmap');
+    if (!container) return;
+    const ready = () => {
+      if (!container.querySelector('.wrap_map')) return;
+      observer.disconnect();
+      const resize = () => { iframe.style.height = container.offsetHeight + 'px'; };
+      resize();
+      if ('ResizeObserver' in window) new ResizeObserver(resize).observe(container);
+      frame.classList.add('is-ready');
+    };
+    const observer = new MutationObserver(ready);
+    observer.observe(container, { childList: true, subtree: true });
+    ready();
+    setTimeout(() => observer.disconnect(), 9000);
+  }, { once: true });
+  iframe.src = iframe.dataset.src;
 }
 
 function renderCalendar() {
@@ -190,9 +214,10 @@ function renderGallery() {
     button.setAttribute('aria-label', `${photo.alt || `두 사람의 사진 ${index + 1}`} 크게 보기`);
     const img = make('img');
     // 칸에는 작은 사진을 쓰고, 눌렀을 때만 원본을 받습니다. 작은 사진이 없으면 원본을 씁니다.
+    img.loading = 'lazy';
+    img.decoding = 'async';
     img.src = photo.thumb || photo.src;
     img.alt = photo.alt || `두 사람의 사진 ${index + 1}`;
-    img.loading = 'lazy';
     img.width = 360;
     img.height = 480;
     button.append(img);
@@ -202,7 +227,7 @@ function renderGallery() {
   motion?.refresh();
 }
 
-// 관리자 페이지에서 고른 표지 사진을 보여 줍니다. 정해 둔 사진이 없으면 아이보리 배경과 글자만 둡니다(GitHub에서 사진을 받지 않음).
+// 공개 목록에서 확인한 현재 표지만 보여 주고, 표지가 없으면 기본 배경을 유지합니다.
 let coverSettled = false;
 let finishCoverReady;
 const coverReady = new Promise(resolve => { finishCoverReady = resolve; });
@@ -222,7 +247,7 @@ async function revealCover() {
   $('.cover').classList.remove('is-cover-pending');
   finishCoverReady();
 }
-async function useCover(cover, retry = false) {
+async function useCover(cover, retry, preview = false) {
   // A timed-out opening keeps its plain fallback instead of changing photographs
   // underneath handwriting that has already started.
   if (coverSettled && !retry) return;
@@ -245,10 +270,12 @@ async function useCover(cover, retry = false) {
     $('.cover').classList.add('has-cover-photo');
     // Let the decoded photograph paint before inserting the animated SVG.
     requestAnimationFrame(() => requestAnimationFrame(revealCover));
+    return true;
   } catch {
     if (coverSettled && !retry) return;
     image.hidden = true;
     image.removeAttribute('src');
+    if (preview) return false;
     revealCover();
   }
 }
@@ -261,13 +288,38 @@ async function loadCloudGallery(retry = false) {
   $('#gallery-status').hidden = false;
   $('#gallery-status').textContent = '사진을 불러오고 있어요.';
   try {
-    const photos = await photoApi.publicPhotos();
-    galleryPhotos = [...config.gallery, ...photos.filter(photo => !photo.is_cover)];
+    const rows = await photoApi.publicPhotoRows();
+    const cover = rows.find(photo => photo.is_cover);
+    const preview = $('link[data-cover-id]');
+    // 배포 직후 표지가 바뀌거나 미리보기가 깨진 경우에만 저장소의 원본을 요청합니다.
+    let usedPreview = false;
+    if (cover && preview?.dataset.coverId === cover.id && (!coverSettled || retry)) {
+      usedPreview = await useCover({ src: preview.href, alt: cover.caption || '민수와 지성의 사진' }, retry, true);
+    }
+    let photos;
+    if (cover && !usedPreview && (!coverSettled || retry)) {
+      photos = await photoApi.signPublicPhotos(rows);
+      await useCover(photos.find(photo => photo.is_cover), retry);
+    } else if (!cover) {
+      revealCover();
+    }
+
+    // 표지와 경쟁하지 않도록 갤러리 근처에서만 나머지 사진 주소를 발급받습니다.
+    const gallery = rows.filter(photo => !photo.is_cover);
+    if (gallery.length && !galleryPhotos.length) {
+      // 사진을 받기 전에 자리를 잡아 두어 아래쪽 내용이 밀리지 않게 합니다.
+      $('#gallery-empty').hidden = true;
+      const slots = gallery.slice(0, GALLERY_FIRST).map(() => make('span', 'gallery-placeholder'));
+      $('#gallery-grid').replaceChildren(...slots);
+    }
+    await whenNear($('#gallery'), 1000);
+    photos ??= await photoApi.signPublicPhotos(gallery);
+    galleryPhotos = [...config.gallery, ...photos.filter(photo => photo.src && !photo.is_cover)];
     renderGallery();
-    useCover(photos.find(photo => photo.is_cover), retry);
     $('#gallery-status').hidden = true;
   } catch {
     revealCover();
+    renderGallery();
     $('#gallery-status').textContent = '사진을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.';
     $('#gallery-retry').hidden = false;
   }
@@ -355,9 +407,23 @@ function letteringGone() {
   finishLettering();
   const root = document.documentElement;
   if (root.dataset.lettering === 'gone') return;
+  // 모션 감소나 애니메이션 중단 시에도 글씨와 배경을 실제로 숨긴 후에만 팝업 대기를 시작합니다.
+  for (const layer of $$('.cover-lettering, .cover-dim')) layer.hidden = true;
   root.dataset.lettering = 'gone';
   window.dispatchEvent(new Event('lettering-gone'));
 }
+
+function waitForAnimation(element, name) {
+  return new Promise(resolve => {
+    const onEnd = event => {
+      if (event.target !== element || event.animationName !== name) return;
+      element.removeEventListener('animationend', onEnd);
+      resolve();
+    };
+    element.addEventListener('animationend', onEnd);
+  });
+}
+
 function lockUntilWritten() {
   const root = document.documentElement;
   root.classList.add('lettering-lock');
@@ -390,12 +456,16 @@ async function startLettering() {
     if (!pen) return;
     if (!still) lockUntilWritten();
     box.replaceChildren(svg);
-    if (still) return;
+    if (still) {
+      // 쓰기 2.8초와 사라지는 구간 1.4초 동안 움직임 없이 글씨를 보여 줍니다.
+      await new Promise(resolve => setTimeout(resolve, 4200));
+      return;
+    }
 
-    await pen.getAnimations()[0]?.finished;
+    await waitForAnimation(pen, 'lettering-write');
     finishLettering();
     $('.cover').classList.add('lettering-done');
-    await box.getAnimations()[0]?.finished;
+    await waitForAnimation(box, 'lettering-out');
   } catch {
     box.replaceChildren();
   } finally {
@@ -441,12 +511,13 @@ function setupExtras() {
   if (!config.music?.src) return;
   const source = new URL(config.music.src, document.baseURI);
   if (!['http:', 'https:'].includes(source.protocol)) return;
-  const audio = new Audio(source.href);
+  const audio = new Audio();
+  audio.preload = 'none';
   audio.loop = true;
-  audio.preload = 'auto';
+  audio.src = source.href;
   const button = $('#music-toggle');
   button.hidden = false;
-  // 자동재생: 열자마자 재생을 시도하고, 브라우저가 막으면 첫 터치·클릭·키 입력 때 바로 재생합니다.
+  // 자동재생은 표지 표시 후 시도하고 첫 터치·클릭·키 입력에는 즉시 반응합니다.
   // 손님이 직접 끈 뒤에는 다시 켜지 않고, 화면이 가려지면 멈췄다가 돌아오면 이어서 재생합니다.
   let userPaused = false;
   let wantPlay = true;
@@ -465,7 +536,7 @@ function setupExtras() {
     tryPlay();
   }
   unlockEvents.forEach(type => window.addEventListener(type, onGesture, { capture: true, passive: true }));
-  tryPlay();
+  coverReady.then(tryPlay);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { if (!audio.paused) { audio.pause(); wantPlay = true; } }
     else tryPlay();
@@ -544,9 +615,11 @@ $('#gallery-retry').addEventListener('click', () => loadCloudGallery(true));
 // 참석 응답과 방명록은 하객 사진과 같은 익명 연결을 씁니다. 사진 올리기는 upload.html에서 합니다.
 const guestApi = new PhotoApi(window.WEDDING_PHOTOS, { storage: browserStorage('guest') });
 initRsvp(guestApi, config);
-initGuestbook(guestApi, config);
+coverReady.then(() => {
+  initGuestbook(guestApi, config);
+  loadAccounts();
+});
 renderContacts();
-loadAccounts();
 setupExtras();
 setupActions();
 updateCountdown();

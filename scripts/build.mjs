@@ -28,7 +28,7 @@ for (const file of ['index.html', 'admin.html', 'upload.html', ...versioned.filt
 for (const asset of ['assets/cover-lettering.svg', 'assets/music.mp3']) {
   const assetVersion = createHash('sha256').update(await readFile(path.join(root, asset))).digest('hex').slice(0, 10);
   const assetReference = new RegExp(`(["'])\\./${asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\1`, 'g');
-  for (const file of ['app.js', 'wedding.config.js']) {
+  for (const file of ['index.html', 'app.js', 'wedding.config.js']) {
     const target = path.join(output, file);
     const text = await readFile(target, 'utf8');
     await writeFile(target, text.replace(assetReference, (_, quote) => `${quote}./${asset}?v=${assetVersion}${quote}`));

@@ -15,10 +15,14 @@
   <meta property="og:image:alt" content="민수와 지성의 봄날, 결혼식에 초대합니다">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://minsu-jiseong.github.io/wedding_invitation/">
+  <!-- cover-preload -->
+  <link rel="preload" as="fetch" href="./assets/cover-lettering.svg" crossorigin>
+  <link rel="modulepreload" href="./photo-api.js">
+  <link rel="modulepreload" href="./wedding-utils.js">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./photos.css">
   <link rel="stylesheet" href="./invitation.css">
@@ -170,10 +174,7 @@
         </div>
         <figure class="venue-map-card">
           <div class="venue-live-map" id="venue-live-map" role="region" aria-label="노블발렌티 대치 위치 카카오맵">
-            <!-- 카카오맵 '지도 퍼가기'(HTML 태그 복사)로 만든 지도입니다. 개발자 키가 필요하지 않습니다. -->
-            <div id="daumRoughmapContainer1797138945233" class="root_daum_roughmap root_daum_roughmap_landing"></div>
-            <script charset="UTF-8" class="daum_roughmap_loader_script" src="https://t1.kakaocdn.net/kakaomapweb/roughmap/loader/prod/roughmapLoader.js" onerror="document.getElementById('venue-live-map').classList.add('is-fallback')"></script>
-            <script charset="UTF-8">try { new daum.roughmap.Lander({ timestamp: '1797138945233', key: '6n4xe6wmj9o', mapWidth: '640', mapHeight: '360' }).render(); } catch { document.getElementById('venue-live-map').classList.add('is-fallback'); }</script>
+            <iframe title="노블발렌티 대치 카카오맵" data-src="./assets/venue-map.html"></iframe>
             <button class="venue-map-fallback" type="button" data-open-venue-map>
               <img src="./assets/venue-map.jpg" alt="" loading="lazy" width="1280" height="2390">
               <span>지도를 불러오지 못했어요 · 예식장 약도 보기</span>

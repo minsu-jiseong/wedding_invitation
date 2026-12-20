@@ -6,7 +6,7 @@ import path from 'node:path';
 import { prepare, check, withShareImage } from '../scripts/share-image.mjs';
 
 const config = { url: 'https://example.supabase.co', publishableKey: 'key', bucket: 'wedding-photos' };
-const html = '<meta property="og:url" content="https://minsu-jiseong.github.io/wedding_invitation/">\n<meta property="og:image" content="https://minsu-jiseong.github.io/wedding_invitation/assets/cover.jpg">';
+const html = '<meta property="og:url" content="https://minsu-jiseong.github.io/wedding_invitation/">\n<meta property="og:image" content="https://minsu-jiseong.github.io/wedding_invitation/assets/cover.jpg">\n<!-- cover-preload -->';
 const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 
 async function site() {
@@ -33,6 +33,10 @@ test('link preview uses the admin cover when one is set', async () => {
   assert.equal(tag, '1234abcdef56');
   assert.deepEqual(await readFile(path.join(dist, 'assets', 'share-cover.jpg')), jpeg);
   assert.match(await readFile(path.join(dist, 'index.html'), 'utf8'), /assets\/share-cover\.jpg\?v=1234abcdef56"/);
+  const page = await readFile(path.join(dist, 'index.html'), 'utf8');
+  assert.match(page, /rel="preload" as="image" fetchpriority="high" href="\.\/assets\/share-cover\.jpg\?v=1234abcdef56" data-cover-id="1234abcd-ef56-7890"/);
+  await prepare({ dist, config, fetcher: fetcher(null), log() {} });
+  assert.doesNotMatch(await readFile(path.join(dist, 'index.html'), 'utf8'), /data-cover-id/);
 });
 
 test('link preview falls back to the default cover', async () => {

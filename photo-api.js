@@ -225,7 +225,7 @@ export class PhotoApi {
     return rows.map(row => ({ ...row, src: urls.get(row.object_path) || '', thumb: urls.get(thumbnailPath(row.object_path)) || '', alt: row.caption || (row.kind === 'guest' ? '하객이 전해 준 사진' : '민수와 지성의 사진') }));
   }
 
-  async publicPhotos() {
+  async publicPhotoRows() {
     if (!this.configured) return [];
     const rows = [];
     for (let offset = 0; ; offset += 100) {
@@ -234,6 +234,11 @@ export class PhotoApi {
       rows.push(...page);
       if (page.length < 100) break;
     }
+    return rows;
+  }
+
+  async publicPhotos() {
+    const rows = await this.publicPhotoRows();
     return (await this.signPublicPhotos(rows)).filter(row => row.src);
   }
 

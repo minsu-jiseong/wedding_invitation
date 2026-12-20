@@ -12,6 +12,10 @@ await once(server.stdout, 'data');
 const pixel = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="60"><rect width="40" height="60" fill="#457c61"/></svg>';
 const scenarios = [
   { name: 'fast', api: 0, photo: 0 },
+  { name: 'current preload', api: 0, photo: 0, preview: 'fixture' },
+  { name: 'replaced cover', api: 0, photo: 0, preview: 'old' },
+  { name: 'failed preload', api: 0, photo: 0, preview: 'fixture', failedPreview: true },
+  { name: 'unpublished cover', api: 0, photo: 0, preview: 'fixture', absent: true, fallback: true },
   { name: 'slow gallery, fast RSVP', api: 1500, photo: 0, rsvp: true },
   { name: 'slow decode source', api: 0, photo: 1500 },
   { name: 'photo loads after 4 seconds', api: 0, photo: 4100 },
@@ -20,7 +24,7 @@ const scenarios = [
   { name: 'late photograph stays fallback', api: 0, photo: 10500, fallback: true },
   { name: 'broken photo', api: 0, photo: 0, broken: true, fallback: true },
   { name: 'no selected photo', api: 0, photo: 0, absent: true, fallback: true },
-  { name: 'reduced motion', api: 0, photo: 0, reduced: true }
+  { name: 'reduced motion', api: 0, photo: 0, reduced: true, rsvp: true }
 ];
 try {
   for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
@@ -32,9 +36,21 @@ try {
         const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: scenario.reduced ? 'reduce' : 'no-preference' });
         const errors = [];
         let listingRequests = 0;
+        let signRequests = 0;
+        let mapRequests = 0;
         page.on('pageerror', error => errors.push(error.message));
         await page.route('**/*', async route => {
           const url = new URL(route.request().url());
+          if (scenario.preview && url.pathname === '/wedding_invitation/') {
+            const response = await route.fetch();
+            const body = (await response.text()).replace('<!-- cover-preload -->',
+              `<link rel="preload" as="image" href="./assets/share-cover.jpg" data-cover-id="${scenario.preview}">`);
+            return route.fulfill({ response, body });
+          }
+          if (url.pathname.endsWith('/venue-map.html')) mapRequests++;
+          if (url.pathname.endsWith('/share-cover.jpg')) {
+            return scenario.failedPreview ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ contentType: 'image/svg+xml', body: pixel });
+          }
           if (url.pathname.endsWith('/photo.config.js')) return route.fulfill({ contentType: 'text/javascript', body: 'window.WEDDING_PHOTOS={url:"https://cover-fixture.invalid",publishableKey:"sb_publishable_SYNTHETIC_KEY_ONLY",bucket:"fixtures"};' });
           if (url.hostname === 'cover-fixture.invalid') {
             if (url.pathname === '/rest/v1/rpc/wedding_rsvp_available') return route.fulfill({ json: !!scenario.rsvp });
@@ -43,7 +59,10 @@ try {
               await new Promise(resolve => setTimeout(resolve, scenario.api));
               return route.fulfill({ json: scenario.absent ? [] : [{ id: 'fixture', kind: 'gallery', object_path: 'cover.jpg', caption: 'Synthetic cover', is_cover: true, sort_order: 0 }] });
             }
-            if (url.pathname === '/storage/v1/object/sign/fixtures') return route.fulfill({ json: [{ path: 'cover.jpg', signedURL: '/object/sign/fixtures/cover.jpg?fixture=1' }] });
+            if (url.pathname === '/storage/v1/object/sign/fixtures') {
+              signRequests++;
+              return route.fulfill({ json: [{ path: 'cover.jpg', signedURL: '/object/sign/fixtures/cover.jpg?fixture=1' }] });
+            }
             if (url.pathname.startsWith('/storage/v1/object/sign/fixtures/cover.jpg')) {
               await new Promise(resolve => setTimeout(resolve, scenario.photo));
               return scenario.broken ? route.fulfill({ status: 404, body: 'unavailable' }) : route.fulfill({ contentType: 'image/svg+xml', body: pixel });
@@ -57,7 +76,11 @@ try {
         });
         await page.addInitScript(() => {
           window.coverChecks = [];
-          window.addEventListener('lettering-gone', () => { window.fadeEnd = performance.now(); });
+          window.addEventListener('lettering-gone', () => {
+            window.fadeEnd = performance.now();
+            window.layersHidden = ['.cover-lettering', '.cover-dim'].every(selector =>
+              document.querySelector(selector).getClientRects().length === 0);
+          });
           document.addEventListener('animationstart', event => {
             if (event.target.matches('.loading_g path')) window.writeStart = performance.now();
           });
@@ -75,6 +98,7 @@ try {
           const record = () => {
             const svg = document.querySelector('#cover-lettering svg');
             if (!svg) return;
+            window.inserted ??= performance.now();
             const image = document.querySelector('#cover-image');
             window.coverChecks.push({ photo: document.querySelector('.cover').classList.contains('has-cover-photo'), decoded: image.complete && image.naturalWidth > 0, visible: !image.hidden && Number(getComputedStyle(image).opacity) === 1 });
           };
@@ -90,6 +114,12 @@ try {
         }
         await page.waitForFunction(() => document.querySelector('#cover-lettering svg'), null, { timeout: 13000 });
         assert.equal(await page.locator('.cover-loader').isVisible(), false);
+        assert.equal(mapRequests, 0, engine + ': map waits for scroll');
+        if (scenario.preview) {
+          const usePreview = scenario.preview === 'fixture' && !scenario.failedPreview && !scenario.absent;
+          assert.equal(await page.locator('#cover-image').evaluate(img => img.currentSrc.endsWith('/share-cover.jpg')), usePreview);
+          assert.equal(signRequests, usePreview || scenario.absent ? 0 : 1);
+        }
         const loaderStart = await page.evaluate(() => window.loaderStart);
         if (scenario.name === 'fast') assert.equal(loaderStart, undefined, engine + ': no loading screen on fast connection');
         if (scenario.api >= 1000 || scenario.photo >= 1000) {
@@ -106,8 +136,10 @@ try {
         if (scenario.rsvp) {
           await page.waitForFunction(() => window.rsvpOpened, null, { timeout: 8000 });
           const { photo, start, end, open } = await page.evaluate(() => ({
-            photo: window.coverVisibleInPriorFrame, start: window.writeStart, end: window.fadeEnd, open: window.rsvpOpened
+            photo: window.coverVisibleInPriorFrame, start: window.writeStart ?? window.inserted, end: window.fadeEnd, open: window.rsvpOpened
           }));
+          assert.ok(await page.evaluate(() => window.layersHidden), engine + ': no lettering or dim layer when popup delay starts');
+          assert.equal(await page.locator('#cover-lettering').isVisible(), false);
           assert.ok(start >= photo && start - photo < 300, engine + ': writing starts as soon as the cover is visible');
           assert.ok(end - start >= 4000, engine + ': writing and fade complete before signaling');
           assert.ok(open - end >= 950 && open - end < 1600, engine + ': RSVP waits one second after fade');

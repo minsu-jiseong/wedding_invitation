@@ -328,16 +328,13 @@ body:not(.admin-page) {
 .venue-phone { font-size: 12.5px; letter-spacing: .3px; color: #a3917f; }
 .venue-map-card { margin: 30px 0 0; }
 .venue-live-map { position: relative; height: auto; min-height: 260px; margin: 0; border: 1px solid var(--hairline); border-radius: 16px; overflow: hidden; background: #f6f1ea; box-shadow: 0 10px 30px #6b55400f; }
-.venue-live-map .root_daum_roughmap { width: 100% !important; border: 0 !important; }
-.venue-live-map .root_daum_roughmap .wrap_map { height: 300px !important; }
-.venue-live-map .root_daum_roughmap .cont .section { border-color: var(--hairline); }
+.venue-live-map iframe { height: 300px; }
 .venue-map-fallback { display: none; position: relative; width: 100%; padding: 0; background: #fff; }
+.venue-live-map:not(.is-ready) .venue-map-fallback { display: block; position: absolute; inset: 0; }
 .venue-map-fallback img { width: 100%; height: 300px; object-fit: cover; object-position: center 30%; filter: saturate(.35); }
 .venue-map-fallback span { position: absolute; left: 0; right: 0; bottom: 0; padding: 11px; font-size: 12px; color: #8d7966; background: #fffdf9ee; border-top: 1px solid var(--hairline); }
-.venue-live-map.is-fallback .root_daum_roughmap { display: none; }
-.venue-live-map.is-fallback .venue-map-fallback { display: block; }
 .venue-map-card figcaption { font-size: 11.5px; color: #b2a291; margin-top: 11px; }
-.venue-live-map.is-fallback + figcaption { display: none; }
+.venue-live-map:not(.is-ready) + figcaption { display: none; }
 .map-links { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; border: 0; background: transparent; margin-top: 16px; border-radius: 0; }
 .map-links > a, .map-links > a + a { border: 1px solid var(--hairline); border-radius: 12px; background: #fffdf9; min-height: 52px; font-size: 12.5px; gap: 9px; color: #6f5c4b; transition: background .25s, border-color .25s; }
 .map-links > a:hover { background: #f8f3ed; border-color: #ddcfbf; }
@@ -558,6 +555,7 @@ body { background: #efece8; }
 /* 갤러리: 세 칸 격자 */
 .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 0; }
 .gallery-grid button, .gallery-grid button:nth-child(5n + 1) { grid-column: auto; aspect-ratio: 1; border-radius: 0; }
+.gallery-placeholder { aspect-ratio: 1; background: #f6f2ec; }
 .gallery-grid img { width: 100%; height: 100%; object-fit: cover; }
 .gallery-section .section-description { margin-bottom: 22px; }
 .gallery-more { font-family: var(--serif); font-size: 14px; color: var(--salon-text); margin-top: 22px; }
