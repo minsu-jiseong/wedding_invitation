@@ -63,13 +63,13 @@
         </div>
       </div>
       <script>
-        // 지도와 본문 스크립트가 늦게 도착해도 1초가 지나면 로딩 화면을 보여 줍니다.
+        // 페이지를 연 뒤 3초가 지나도 표지 사진이 준비되지 않았을 때만 로딩 화면을 보여 줍니다.
         setTimeout(() => {
           const loader = document.querySelector('.is-cover-pending:not(.has-cover-photo) .cover-loader');
           if (!loader || location.hash) return;
           loader.hidden = false;
           setTimeout(() => { loader.hidden = true; }, 15000);
-        }, Math.max(0, 1000 - performance.now()));
+        }, Math.max(0, 3000 - performance.now()));
       </script>
       <img class="cover-image" id="cover-image" alt="" fetchpriority="high" width="1400" height="2100" hidden>
       <div class="cover-shade"></div>

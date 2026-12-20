@@ -16,7 +16,7 @@ const scenarios = [
   { name: 'replaced cover', api: 0, photo: 0, preview: 'old' },
   { name: 'failed preload', api: 0, photo: 0, preview: 'fixture', failedPreview: true },
   { name: 'unpublished cover', api: 0, photo: 0, preview: 'fixture', absent: true, fallback: true },
-  { name: 'slow gallery, fast RSVP', api: 1500, photo: 0, rsvp: true },
+  { name: 'slow gallery, fast RSVP', api: 3600, photo: 0, rsvp: true },
   { name: 'slow decode source', api: 0, photo: 1500 },
   { name: 'photo loads after 4 seconds', api: 0, photo: 4100 },
   { name: 'explicit retry restores cover', api: 0, photo: 0, retry: true, fallback: true },
@@ -105,10 +105,10 @@ try {
           new MutationObserver(record).observe(document, { childList: true, subtree: true });
         });
         await page.goto(origin + '/wedding_invitation/', { waitUntil: 'domcontentloaded' });
-        if (scenario.api >= 1000 || scenario.photo >= 1000) {
+        if (scenario.api >= 3000 || scenario.photo >= 3000) {
           await page.waitForTimeout(450);
           assert.equal(await page.locator('#cover-lettering svg').count(), 0, engine + ': lettering waited for photo');
-          await page.locator('.cover-loader').waitFor({ state: 'visible', timeout: 2000 });
+          await page.locator('.cover-loader').waitFor({ state: 'visible', timeout: 4000 });
           assert.equal(await page.locator('.loader-names').textContent(), '손민수 & 전지성');
           assert.equal(await page.locator('#rsvp-dialog[open]').count(), 0);
         }
@@ -121,9 +121,9 @@ try {
           assert.equal(signRequests, usePreview || scenario.absent ? 0 : 1);
         }
         const loaderStart = await page.evaluate(() => window.loaderStart);
-        if (scenario.name === 'fast') assert.equal(loaderStart, undefined, engine + ': no loading screen on fast connection');
-        if (scenario.api >= 1000 || scenario.photo >= 1000) {
-          assert.ok(loaderStart >= 990 && loaderStart < 1450, engine + ': loader appears after one second');
+        if (scenario.api + scenario.photo < 3000) assert.equal(loaderStart, undefined, engine + ': no loader before three seconds');
+        if (scenario.api >= 3000 || scenario.photo >= 3000) {
+          assert.ok(loaderStart >= 2990 && loaderStart < 3450, engine + ': loader appears after three seconds');
         }
         if (scenario.fallback) {
           await page.waitForTimeout(Math.max(scenario.api, scenario.photo) > 10000 ? 1100 : 0);
