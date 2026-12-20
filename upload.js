@@ -3,6 +3,11 @@ import { initGuestPhotos } from './guest-photos.js';
 
 initGuestPhotos(window.WEDDING_PHOTOS);
 
+const cover = document.querySelector('#upload-photo');
+for (const type of ['contextmenu', 'dragstart']) {
+  cover.addEventListener(type, event => event.preventDefault());
+}
+
 // 위쪽 사진은 청첩장과 같은 표지(없으면 첫 갤러리 사진)를 작은 사진으로 보여 줍니다. 주소는 청첩장과 같은 기억을 씁니다.
 async function showPhoto() {
   try {

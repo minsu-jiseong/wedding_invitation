@@ -377,6 +377,20 @@ body:not(.admin-page) {
   .map-links > a, .map-links > a + a { font-size: 12px; }
 }
 
+/* 사진은 바깥 요소가 터치를 받아 길게 누르기 메뉴 없이 탭과 스와이프를 처리합니다. */
+.cover, #gallery-grid button, #image-dialog:not(.is-map) figure, #upload-photo {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#cover-image, #gallery-grid img, #image-dialog:not(.is-map) #dialog-image, #upload-photo-image {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
 /* 크게 보기 창: 확대 없이 화면에 맞춰 보여 줍니다 */
 .image-dialog,.image-dialog *{touch-action:pan-x pan-y}
 .image-dialog.is-map #dialog-image{cursor:default}

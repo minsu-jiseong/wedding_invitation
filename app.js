@@ -215,6 +215,7 @@ function showImage(src, alt, index = null) {
   $('#gallery-prev').hidden = !canNavigate;
   $('#gallery-next').hidden = !canNavigate;
   imageDialog.classList.toggle('is-map', index === null);
+  $('#dialog-image').draggable = index === null;
   imageDialog.lockZoom?.(true);
   if (!imageDialog.open) openDialog(imageDialog);
 }
@@ -238,6 +239,7 @@ function renderGallery() {
     button.setAttribute('aria-label', `${photo.alt || `두 사람의 사진 ${index + 1}`} 크게 보기`);
     const img = make('img');
     // 목록에는 작은 사진을 쓰고 눌렀을 때만 확대용 사진을 받습니다.
+    img.draggable = false;
     img.loading = 'lazy';
     img.decoding = 'async';
     setPhoto(img, photo, true);
@@ -582,6 +584,15 @@ function setupExtras() {
 }
 
 function setupActions() {
+  // 표지, 갤러리, 확대 사진에만 적용해 약도와 일반 링크의 기본 동작을 유지합니다.
+  for (const type of ['contextmenu', 'dragstart']) {
+    document.addEventListener(type, event => {
+      if (event.target.closest?.('.cover, #gallery-grid button, #image-dialog:not(.is-map) figure')) {
+        event.preventDefault();
+      }
+    });
+  }
+
   const shareUrl = () => { const url = new URL(window.location.href); url.hash = ''; url.search = ''; return url.href; };
   $('#copy-address').addEventListener('click', () => copyText(`${config.venue.address} ${config.venue.detail}`, '예식장 주소를 복사했습니다.'));
   $('#copy-link').addEventListener('click', () => copyText(shareUrl(), '청첩장 링크를 복사했습니다.'));
