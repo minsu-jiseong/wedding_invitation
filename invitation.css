@@ -384,8 +384,6 @@ body:not(.admin-page) {
 .image-dialog,.image-dialog *{touch-action:pan-x pan-y}
 .image-dialog.is-map #dialog-image{cursor:default}
 
-/* 표지 사진: 관리자 페이지에서 고른 사진을 확인하는 동안 잠시 비워 둡니다. 스크립트가 멈춰도 4초 뒤에는 보입니다. */
-
 /* 언제든 참석 의사를 전할 수 있는 떠 있는 버튼 (표지·참석 의사 칸·맨 아래에서는 숨김) */
 .rsvp-floating { position: fixed; z-index: 7; right: max(16px, calc(50% - 224px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #6e5f52f2; color: #fff; font-size: 11.5px; letter-spacing: .2px; box-shadow: 0 6px 22px #332b261f; animation: fade-in .35s ease-out both; }
 .rsvp-floating svg { width: 15px; height: 15px; }
@@ -437,6 +435,36 @@ body:not(.admin-page) {
 .notice-arrow:disabled { opacity: .3; }
 .notice-count { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
 
+/* 사진을 기다리는 동안에만 보이는 초대장 */
+.cover.is-cover-pending:not(.has-cover-photo), .cover-loader {
+  background: radial-gradient(ellipse at 50% 40%, #fffefa, #faf5ec 78%, #f5ede0);
+}
+html[data-lettering="pending"] .cover.is-cover-pending:not(.has-cover-photo) .cover-dim { display: none; }
+.cover-loader {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  color: #795f43; font-family: var(--serif);
+}
+.cover-loader::before {
+  content: ""; position: absolute; inset: 14px;
+  border: 1px solid #c7a77666; outline: 1px solid #c7a77633; outline-offset: 4px;
+}
+.loader-sprig { display: block; margin: 0 auto 19px; width: 96px; height: 37px; stroke: #a88655; stroke-width: 1.2; }
+.loader-names { font: 500 clamp(21px, 6.6vw, 27px)/1.5 var(--serif); letter-spacing: .09em; color: #604b38; white-space: nowrap; }
+.loader-names span { margin: 0 .12em; font: italic 400 1.15em/1 var(--english); letter-spacing: 0; color: #b2905d; }
+.loader-date { margin: 20px 0 0 3px; font: 500 14px/1.5 var(--english); letter-spacing: 3px; }
+.loader-line { width: 100px; height: 1px; margin: 36px auto 19px; overflow: hidden; background: #e8dcca; }
+.loader-line::before {
+  content: ""; display: block; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, #a47c3d, transparent);
+}
+.loader-card p { font-size: 12px; letter-spacing: 1.5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .loader-card { animation: loader-in .45s ease-out both; }
+  .loader-line::before { animation: loader-progress 1.6s ease-in-out infinite; }
+}
+@keyframes loader-in { from { opacity: 0; transform: translateY(5px); } }
+@keyframes loader-progress { from { transform: translateX(-90%); } to { transform: translateX(90%); } }
+
 /* SVG 원본 너비 390 중 글씨가 차지하는 299.02만 표지 너비의 95%에 맞춥니다. */
 .cover-dim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(52, 43, 38, .58); }
 .cover-lettering { position: absolute; z-index: 2; inset: 0; width: 95%; height: 100%; margin: 0 auto; pointer-events: none; }
@@ -456,7 +484,7 @@ body:not(.admin-page) {
   .cover-lettering svg path {
     stroke-dasharray: 3219;
     stroke-dashoffset: 3219;
-    animation: lettering-write 2.8s ease-in-out .3s forwards;
+    animation: lettering-write 2.8s ease-in-out forwards;
   }
 }
 @keyframes lettering-write { from { stroke-dashoffset: 3219; } to { stroke-dashoffset: 0; } }

@@ -206,10 +206,19 @@ function renderGallery() {
 let coverSettled = false;
 let finishCoverReady;
 const coverReady = new Promise(resolve => { finishCoverReady = resolve; });
-function revealCover() {
+const coverLoader = $('.cover-loader');
+
+async function revealCover() {
   if (coverSettled) return;
   coverSettled = true;
   clearTimeout(coverTimeout);
+  if (!coverLoader.hidden) {
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches && coverLoader.animate) {
+      await coverLoader.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out' }).finished.catch(() => {});
+    }
+    coverLoader.hidden = true;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  }
   $('.cover').classList.remove('is-cover-pending');
   finishCoverReady();
 }
@@ -243,7 +252,8 @@ async function useCover(cover, retry = false) {
     revealCover();
   }
 }
-const coverTimeout = setTimeout(revealCover, 3500);
+// 느린 연결에서도 사진을 기다리되, 응답이 멈추면 기존 기본 표지로 진행합니다.
+const coverTimeout = setTimeout(revealCover, 10000);
 
 async function loadCloudGallery(retry = false) {
   if (!photoApi.configured) return revealCover();
@@ -330,7 +340,6 @@ function renderAccounts(list) {
 
 // 글씨를 다 쓸 때까지는 페이지를 움직일 수 없습니다(다 쓰면 풀림). 글씨가 사라지면 'lettering-gone' 신호를 보내
 // 그 뒤에 참석 의사 팝업이 뜹니다(rsvp.js, wedding.config.js의 rsvp.delay).
-// 글씨를 못 불러오는 등 문제가 생겨도 9초 뒤에는 반드시 풀리고 팝업도 뜹니다.
 const scrollKeys = new Set([' ', 'Spacebar', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
 const blockScroll = event => { if (event.type !== 'keydown' || scrollKeys.has(event.key)) event.preventDefault(); };
 const lockTypes = ['touchmove', 'wheel', 'keydown'];
@@ -351,37 +360,46 @@ function letteringGone() {
 }
 function lockUntilWritten() {
   const root = document.documentElement;
-  root.dataset.lettering = 'pending';
   root.classList.add('lettering-lock');
   lockTypes.forEach(type => window.addEventListener(type, blockScroll, { capture: true, passive: false }));
-  setTimeout(letteringGone, 10000);
 }
 
 // 붓의 경로를 글자 윤곽 안에서만 보여 주어 가는 획과 붓결을 살립니다.
 async function startLettering() {
-  await coverReady;
   const box = $('#cover-lettering');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!box || location.hash) return letteringGone();
-  if (still) letteringGone();
-  else lockUntilWritten();
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 참석 가능 여부가 사진보다 먼저 도착해도 팝업은 표지 연출이 끝날 때까지 기다립니다.
+  document.documentElement.dataset.lettering = 'pending';
+  const lettering = fetch('./assets/cover-lettering.svg')
+    .then(response => response.ok ? response.text() : null)
+    .catch(() => null);
+  await coverReady;
+
+  // 사진이 표시되기 전에 SVG를 준비하되, 화면에 넣는 순간부터 필기가 시작됩니다.
+  const timeout = setTimeout(() => {
+    box.replaceChildren();
+    letteringGone();
+  }, 10000);
   try {
-    const response = await fetch('./assets/cover-lettering.svg');
-    if (!response.ok) throw new Error(response.status);
-    const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
+    const source = await lettering;
+    if (!source || document.documentElement.dataset.lettering !== 'pending') return;
+    const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
     const pen = svg.querySelector('path[clip-path]');
-    if (!pen || (!still && document.documentElement.dataset.lettering !== 'pending')) return letteringGone();
+    if (!pen) return;
+    if (!still) lockUntilWritten();
     box.replaceChildren(svg);
     if (still) return;
 
     await pen.getAnimations()[0]?.finished;
     finishLettering();
     $('.cover').classList.add('lettering-done');
-    box.addEventListener('animationend', letteringGone, { once: true });
-    setTimeout(letteringGone, 2000);
+    await box.getAnimations()[0]?.finished;
   } catch {
     box.replaceChildren();
+  } finally {
+    clearTimeout(timeout);
     letteringGone();
   }
 }

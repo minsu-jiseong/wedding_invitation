@@ -147,18 +147,17 @@ export function initRsvp(api, config) {
     if (stored('local', receiptKey)) trigger.textContent = '참석 응답 수정하기';
     syncFloating();
     if (!available || config.rsvp?.autoOpen === false || stored('session', dismissKey) || stored('local', receiptKey)) return;
-    // 청첩장이 열리자마자 참석 의사 팝업을 띄웁니다. 한 번 닫으면 같은 창에서는 다시 띄우지 않고, 이미 답한 기기에서도 띄우지 않습니다.
+    // 한 번 닫으면 같은 창에서는 다시 띄우지 않고, 이미 답한 기기에서도 띄우지 않습니다.
     const show = () => {
       if (document.hidden) { document.addEventListener('visibilitychange', show, { once: true }); return; }
       if (document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
       if (stored('session', dismissKey) || stored('local', receiptKey)) return;
       open(true);
     };
-    // 표지 글씨가 다 쓰이고 사라진 뒤에 띄웁니다(app.js의 'lettering-gone' 신호, 늦어도 9초).
+    // 글씨가 완전히 사라진 순간부터 설정된 시간만큼 기다립니다.
     const schedule = () => { autoTimer = setTimeout(show, config.rsvp?.delay ?? 0); };
-    const state = document.documentElement.dataset.lettering;
-    if (state === 'pending' || state === 'written') window.addEventListener('lettering-gone', schedule, { once: true });
-    else schedule();
+    if (document.documentElement.dataset.lettering === 'gone') schedule();
+    else window.addEventListener('lettering-gone', schedule, { once: true });
   }).catch(() => { $('#rsvp-availability').textContent = '참석 의사 접수를 준비하고 있습니다.'; });
   window.addEventListener('pagehide', () => clearTimeout(autoTimer), { once: true });
 }

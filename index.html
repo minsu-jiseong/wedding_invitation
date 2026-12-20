@@ -39,6 +39,33 @@
 
   <main class="invitation-card" id="top">
     <header class="cover is-cover-pending" aria-labelledby="couple-names">
+      <div class="cover-loader" role="status" hidden>
+        <div class="loader-card">
+          <svg class="loader-sprig" viewBox="0 0 116 44" aria-hidden="true">
+            <g id="loader-branch">
+              <path d="M63 39C51 29 28 31 10 11M44 31Q32 24 29 13M28 25L14 23"/>
+              <path d="M17 18Q5 17 4 6Q14 8 17 18ZM30 17Q22 11 24 3Q32 8 30 17ZM37 26Q35 17 43 12Q44 21 37 26ZM32 27Q20 34 12 28Q21 24 32 27Z"/>
+              <circle cx="11" cy="22" r="2"/><circle cx="21" cy="17" r="1.5"/>
+            </g>
+            <use href="#loader-branch" transform="translate(116 0) scale(-1 1)"/>
+            <path d="M58 28V14M58 22Q46 18 50 10Q56 11 58 18Q60 11 66 10Q70 18 58 22Z"/>
+            <path d="M58 16Q51 9 58 2Q65 9 58 16Z"/>
+          </svg>
+          <div class="loader-names">손민수 <span>&amp;</span> 전지성</div>
+          <div class="loader-date" aria-hidden="true">MAY 01, 2027</div>
+          <div class="loader-line" aria-hidden="true"></div>
+          <p>초대장을 열고 있어요</p>
+        </div>
+      </div>
+      <script>
+        // 지도와 본문 스크립트가 늦게 도착해도 1초가 지나면 로딩 화면을 보여 줍니다.
+        setTimeout(() => {
+          const loader = document.querySelector('.is-cover-pending:not(.has-cover-photo) .cover-loader');
+          if (!loader || location.hash) return;
+          loader.hidden = false;
+          setTimeout(() => { loader.hidden = true; }, 15000);
+        }, Math.max(0, 1000 - performance.now()));
+      </script>
       <img class="cover-image" id="cover-image" alt="" fetchpriority="high" width="1400" height="2100" hidden>
       <div class="cover-shade"></div>
       <div class="cover-dim" aria-hidden="true"></div>
