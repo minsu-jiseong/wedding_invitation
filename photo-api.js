@@ -67,6 +67,7 @@ function friendlyError(data, status) {
     delete_wedding_photos: '완전 삭제 준비가 아직 안 됐어요. Supabase SQL Editor에서 supabase/photo-delete.sql을 한 번 실행해 주세요.'
   };
   for (const [code, message] of Object.entries(messages)) if (detail.includes(code)) return new PhotoApiError(message, status, code);
+  if (status === 429 && data?.error_code === 'over_request_rate_limit') return new PhotoApiError('같은 네트워크에서 요청이 많아요. 잠시 후 다시 시도해 주세요.', status);
   if (status === 429) return new PhotoApiError('잠시 요청이 많아요. 조금 뒤에 다시 시도해 주세요.', status);
   if (status === 401) return new PhotoApiError('로그인 정보가 만료되었거나 올바르지 않습니다. 다시 로그인해 주세요.', status);
   if (status === 403) return new PhotoApiError('사진에 접근할 수 없어요. 관리자에게 문의해 주세요.', status);
@@ -229,12 +230,29 @@ export class PhotoApi {
     if (!this.configured) return [];
     const rows = [];
     for (let offset = 0; ; offset += 100) {
-      const query = new URLSearchParams({ select: 'id,kind,object_path,caption,category,is_cover,sort_order', kind: 'eq.gallery', published: 'eq.true', completed: 'eq.true', deleted_at: 'is.null', order: 'sort_order.asc,id.asc', limit: '100', offset: String(offset) });
+      const query = new URLSearchParams({ select: 'id,object_path,caption,is_cover', kind: 'eq.gallery', published: 'eq.true', completed: 'eq.true', deleted_at: 'is.null', order: 'sort_order.asc,id.asc', limit: '100', offset: String(offset) });
       const page = await this.request(`/rest/v1/wedding_photos?${query}`);
       rows.push(...page);
       if (page.length < 100) break;
     }
     return rows;
+  }
+
+  // 현재 공개 목록에서 확인한 사진만 사용합니다. 배포 이후 추가된 사진은 기존 저장소에서 받습니다.
+  async displayPhotos(rows, cache = document.querySelector('meta[name="gallery-cache"]')) {
+    const prefixes = new Set(cache?.content.split(' ') || []);
+    const local = new Map();
+    for (const row of rows) {
+      if (cache?.dataset.version !== 'v1' || row.is_cover || !/^[a-f0-9-]{36}$/i.test(row.id) || !prefixes.has(row.id.slice(0, 13))) continue;
+      const path = `./assets/album/v1/${row.id}`;
+      local.set(row.id, { ...row, src: path + '.webp', thumb: path + '-sm.webp', alt: row.caption || '민수와 지성의 사진', cached: true });
+    }
+    const missing = rows.filter(row => !local.has(row.id));
+    if (missing.length) {
+      const signed = await this.signPublicPhotos(missing);
+      for (const photo of signed) if (photo.src) local.set(photo.id, photo);
+    }
+    return rows.map(row => local.get(row.id)).filter(Boolean);
   }
 
   async publicPhotos() {

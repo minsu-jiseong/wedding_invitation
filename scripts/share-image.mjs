@@ -7,6 +7,7 @@ import { appendFile, copyFile, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import vm from 'node:vm';
+import { albumChanged, buildAlbum } from './album.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -61,7 +62,7 @@ export async function downloadCover(config, cover, fetcher = fetch) {
 
 export function tagFor(cover) { return cover ? cover.id.replace(/[^a-z0-9]/gi, '').slice(0, 12) : 'default'; }
 
-export async function prepare({ dist = path.join(root, 'dist'), config, fetcher = fetch, log = console.log } = {}) {
+export async function prepare({ dist = path.join(root, 'dist'), config, fetcher = fetch, log = console.log, webp = false } = {}) {
   config ||= await readPhotoConfig();
   let cover = null;
   let bytes = null;
@@ -80,8 +81,23 @@ export async function prepare({ dist = path.join(root, 'dist'), config, fetcher 
   await writeFile(path.join(dist, 'share-cover.txt'), `${tag}\n`);
   const indexFile = path.join(dist, 'index.html');
   // 표지를 먼저 내려받고, 방문 시 공개 목록의 사진 번호와 일치할 때만 표시합니다.
+  let display = 'share-cover.jpg';
+  if (bytes && webp) {
+    const { default: sharp } = await import('sharp');
+    const image = sharp(bytes).rotate();
+    const full = await image.clone().webp({ quality: 90 }).toBuffer();
+    if (full.length < bytes.length) {
+      display = 'share-cover.webp';
+      await writeFile(path.join(dist, 'assets', display), full);
+    }
+    await image.resize(600, 600, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 })
+      .toFile(path.join(dist, 'assets/cover-sm.webp'));
+    const upload = path.join(dist, 'upload.html');
+    if (/^[a-z0-9-]+$/i.test(cover.id)) await writeFile(upload, (await readFile(upload, 'utf8')).replace('<!-- cover-thumbnail -->',
+      `<meta name="cover-thumbnail" content="${cover.id}">`));
+  }
   const preload = cover && /^[a-z0-9-]+$/i.test(cover.id)
-    ? `<link rel="preload" as="image" fetchpriority="high" href="./assets/share-cover.jpg?v=${tag}" data-cover-id="${cover.id}">`
+    ? `<link rel="preload" as="image" fetchpriority="high" href="./assets/${display}?v=${tag}" data-cover-id="${cover.id}">`
     : '';
   const html = withShareImage(await readFile(indexFile, 'utf8'), tag);
   await writeFile(indexFile, html.replace(/<!-- cover-preload -->|<link [^>]*data-cover-id="[^"]+"[^>]*>/, preload || '<!-- cover-preload -->'));
@@ -102,9 +118,16 @@ export async function check({ config, fetcher = fetch, html } = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const config = await readPhotoConfig();
+  const html = await readFile(path.join(root, 'index.html'), 'utf8');
+  const site = siteUrl(html);
   if (process.argv.includes('--check')) {
-    const changed = await check();
-    console.log(`미리보기 사진 변경 필요: ${changed}`);
+    const changed = await check({ config, html }) || await albumChanged(config, site);
+    console.log(`표지 또는 공개 갤러리 변경 감지: ${changed}`);
     if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
-  } else await prepare();
+  } else {
+    const dist = path.join(root, 'dist');
+    await prepare({ config, dist, webp: true });
+    await buildAlbum({ config, site, dist, download: downloadCover });
+  }
 }

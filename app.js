@@ -182,9 +182,33 @@ function openDialog(dialog) {
 
 const imageDialog = $('#image-dialog');
 let activeGallery = null;
+// 배포 중 캐시 파일이 누락되거나 WebP를 표시할 수 없는 브라우저에서는 서명 주소로 한 번만 재시도합니다.
+function setPhoto(image, photo, small = false) {
+  image.onerror = null;
+  const src = small && photo.thumb ? photo.thumb : photo.src;
+  if (photo.cached) {
+    image.onerror = async () => {
+      image.onerror = null;
+      try {
+        photo.fallback ??= photoApi.signPublicPhotos([photo]);
+        const [replacement] = await photo.fallback;
+        if (!replacement?.src) throw new Error();
+        Object.assign(photo, { src: replacement.src, thumb: replacement.thumb, cached: false });
+        if (image.getAttribute('src') === src) setPhoto(image, photo, small);
+      } catch {
+        delete photo.fallback;
+        $('#gallery-status').hidden = false;
+        $('#gallery-status').textContent = '일부 사진을 불러오지 못했어요.';
+        $('#gallery-retry').hidden = false;
+      }
+    };
+  }
+  image.src = src;
+}
+
 function showImage(src, alt, index = null) {
   activeGallery = index;
-  $('#dialog-image').src = src;
+  setPhoto($('#dialog-image'), index === null ? { src } : galleryPhotos[index]);
   $('#dialog-image').alt = alt;
   $('#image-caption').textContent = index === null ? '예식장 공식 약도' : `${index + 1} / ${galleryPhotos.length}`;
   const canNavigate = index !== null && galleryPhotos.length > 1;
@@ -213,10 +237,10 @@ function renderGallery() {
     button.type = 'button';
     button.setAttribute('aria-label', `${photo.alt || `두 사람의 사진 ${index + 1}`} 크게 보기`);
     const img = make('img');
-    // 칸에는 작은 사진을 쓰고, 눌렀을 때만 원본을 받습니다. 작은 사진이 없으면 원본을 씁니다.
+    // 목록에는 작은 사진을 쓰고 눌렀을 때만 확대용 사진을 받습니다.
     img.loading = 'lazy';
     img.decoding = 'async';
-    img.src = photo.thumb || photo.src;
+    setPhoto(img, photo, true);
     img.alt = photo.alt || `두 사람의 사진 ${index + 1}`;
     img.width = 360;
     img.height = 480;
@@ -296,10 +320,9 @@ async function loadCloudGallery(retry = false) {
     if (cover && preview?.dataset.coverId === cover.id && (!coverSettled || retry)) {
       usedPreview = await useCover({ src: preview.href, alt: cover.caption || '민수와 지성의 사진' }, retry, true);
     }
-    let photos;
     if (cover && !usedPreview && (!coverSettled || retry)) {
-      photos = await photoApi.signPublicPhotos(rows);
-      await useCover(photos.find(photo => photo.is_cover), retry);
+      const [original] = await photoApi.signPublicPhotos([cover]);
+      await useCover(original, retry);
     } else if (!cover) {
       revealCover();
     }
@@ -313,8 +336,7 @@ async function loadCloudGallery(retry = false) {
       $('#gallery-grid').replaceChildren(...slots);
     }
     await whenNear($('#gallery'), 1000);
-    photos ??= await photoApi.signPublicPhotos(gallery);
-    galleryPhotos = [...config.gallery, ...photos.filter(photo => photo.src && !photo.is_cover)];
+    galleryPhotos = [...config.gallery, ...await photoApi.displayPhotos(gallery)];
     renderGallery();
     $('#gallery-status').hidden = true;
   } catch {
@@ -615,7 +637,8 @@ $('#gallery-retry').addEventListener('click', () => loadCloudGallery(true));
 // 참석 응답과 방명록은 하객 사진과 같은 익명 연결을 씁니다. 사진 올리기는 upload.html에서 합니다.
 const guestApi = new PhotoApi(window.WEDDING_PHOTOS, { storage: browserStorage('guest') });
 initRsvp(guestApi, config);
-coverReady.then(() => {
+// 계좌와 방명록은 하단에 가까워진 방문자만 조회합니다.
+whenNear($('#guestbook'), 1500).then(() => {
   initGuestbook(guestApi, config);
   loadAccounts();
 });

@@ -60,22 +60,32 @@ async function encodeJpeg(source, width, height, maxEdge, quality) {
   return blob;
 }
 
-// 원본(긴 변 2400px)과 갤러리 칸에 쓰는 작은 사진(긴 변 600px)을 한 번에 만듭니다.
-// 20MB가 넘는 큰 사진도 여기서 줄여서 올립니다. 그래도 크면 화질을 조금씩 낮춰 다시 저장합니다.
-// 작은 사진을 못 만들어도 원본은 그대로 올리고, 화면에서는 원본을 대신 씁니다.
-export async function preparePhotoSet(file) {
+// 하객용 사진 2,000장과 썸네일에 최대 800MB를 사용합니다. 관리자 사진은 기존 품질을 유지합니다.
+export const GUEST_BYTES = 370000;
+export const GUEST_THUMB_BYTES = 30000;
+async function fitJpeg(source, width, height, maxBytes, settings) {
+  for (const [edge, quality] of settings) {
+    const blob = await encodeJpeg(source, width, height, edge, quality);
+    if (blob?.size && blob.size <= maxBytes) return blob;
+  }
+  return null;
+}
+
+export async function preparePhotoSet(file, guest = false) {
   const error = validatePhoto(file);
   if (error) throw new Error(error);
-  return withImage(file, '사진을 열 수 없어요. JPG, PNG, WebP 사진을 다시 골라 주세요.', FULL_EDGE, async (source, width, height) => {
-    let blob = null;
-    for (const quality of [0.88, 0.8, 0.7]) {
-      blob = await encodeJpeg(source, width, height, FULL_EDGE, quality);
-      if (blob && blob.size <= MAX_UPLOAD_BYTES) break;
-    }
-    if (!blob || blob.size > MAX_UPLOAD_BYTES) throw new Error('사진 용량을 줄이지 못했어요. 조금 작은 사진을 골라 주세요.');
+  const edge = guest ? 2048 : FULL_EDGE;
+  return withImage(file, '사진을 열 수 없어요. JPG, PNG, WebP 사진을 다시 골라 주세요.', edge, async (source, width, height) => {
+    const blob = await fitJpeg(source, width, height, guest ? GUEST_BYTES : MAX_UPLOAD_BYTES, guest
+      ? [[2048, .85], [1800, .8], [1560, .76], [1280, .72], [1024, .68], [800, .6]]
+      : [[FULL_EDGE, .88], [FULL_EDGE, .8], [FULL_EDGE, .7]]);
+    if (!blob) throw new Error('사진 용량을 줄이지 못했어요. 조금 작은 사진을 골라 주세요.');
     let thumb = null;
-    try { thumb = await encodeJpeg(source, width, height, THUMB_EDGE, 0.8); } catch { thumb = null; }
-    return { blob, thumb: thumb?.size ? thumb : null };
+    try {
+      thumb = await fitJpeg(source, width, height, guest ? GUEST_THUMB_BYTES : MAX_UPLOAD_BYTES,
+        guest ? [[440, .76], [340, .7], [240, .62], [160, .55]] : [[THUMB_EDGE, .8]]);
+    } catch { /* 작은 사진을 만들 수 없으면 관리자 목록에서 큰 사진을 사용합니다. */ }
+    return { blob, thumb };
   });
 }
 
@@ -208,7 +218,7 @@ export class PhotoPicker {
       if (!jobs.has(item)) {
         const job = item.blob ? Promise.resolve() : (async () => {
           if (item.state === 'ready') { item.label = '사진 줄이는 중'; this.render(); }
-          ({ blob: item.blob, thumb: item.thumb } = await preparePhotoSet(item.file));
+          ({ blob: item.blob, thumb: item.thumb } = await preparePhotoSet(item.file, metadata.kind === 'guest'));
           if (item.state === 'ready') { item.label = '줄이기 완료 · 전송 대기'; this.render(); }
         })();
         job.catch(() => {});
